@@ -74,6 +74,11 @@ func _clear_screen():
         remove_child(child)
         child.queue_free()
     object_buttons.clear()
+    pause_button = null
+    hint_button = null
+    time_label = null
+    status_label = null
+    progress_label = null
 
 func _background():
     var bg = ColorRect.new()
