@@ -7,20 +7,44 @@ on:
 
 jobs:
   export-android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Godot 3.5.3 and Android export tools
-        uses: dulvui/godot-android-export@godot-3
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          godot-version: 3.5.3
+          distribution: temurin
+          java-version: '11'
 
-      - name: Verify APK was created
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-32 build-tools;32.0.0'
+
+      - name: Install Godot 3.5.3 and export templates
+        shell: bash
         run: |
+          set -e
+          wget -q https://github.com/godotengine/godot-builds/releases/download/3.5.3-stable/Godot_v3.5.3-stable_linux_headless.64.zip
+          wget -q https://github.com/godotengine/godot-builds/releases/download/3.5.3-stable/Godot_v3.5.3-stable_export_templates.tpz
+          unzip -q Godot_v3.5.3-stable_linux_headless.64.zip
+          sudo install -m 0755 Godot_v3.5.3-stable_linux_headless.64 /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/templates/3.5.3.stable
+          unzip -q Godot_v3.5.3-stable_export_templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. ~/.local/share/godot/templates/3.5.3.stable/
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=2]\\n\\n[resource]\\nexport/android/android_sdk_path = "%s"\\n' "$ANDROID_SDK_ROOT" > ~/.config/godot/editor_settings-3.tres
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug Android build/MysteryWorld-debug.apk
           test -s build/MysteryWorld-debug.apk
-          ls -lh build/MysteryWorld-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
