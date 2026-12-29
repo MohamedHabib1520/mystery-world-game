@@ -161,37 +161,20 @@ func _build_game():
     _clear_screen()
     _background()
     var room_art = TextureRect.new()
-    room_art.texture = load("res://assets/room_01.svg")
+    var room_path = "res://assets/room_%02d.svg" % (selected_world + 1)
+    room_art.texture = load(room_path)
     room_art.rect_position = Vector2(0, 0)
     room_art.rect_size = Vector2(540, 960)
     room_art.stretch_mode = TextureRect.STRETCH_SCALE
+    room_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(room_art)
-    move_child(room_art, 1)
     _label(WORLD_NAMES[selected_world] + " - المرحلة " + str(current_level), Vector2(10, 18), Vector2(520, 48), 22, "#f4e7c8", true)
-
-    var room_frame = ColorRect.new()
-    room_frame.color = Color("#52645e")
-    room_frame.rect_position = Vector2(18, 92)
-    room_frame.rect_size = Vector2(504, 570)
-    add_child(room_frame)
-    var wall = ColorRect.new()
-    wall.color = Color("#7c8270")
-    wall.rect_position = Vector2(34, 108)
-    wall.rect_size = Vector2(472, 430)
-    add_child(wall)
-    var floor = ColorRect.new()
-    floor.color = Color("#55483d")
-    floor.rect_position = Vector2(34, 538)
-    floor.rect_size = Vector2(472, 108)
-    add_child(floor)
-    _add_decoration(Vector2(70, 156), Vector2(120, 150), Color("#394e58"))
-    _add_decoration(Vector2(350, 146), Vector2(110, 175), Color("#594c3f"))
-    _add_decoration(Vector2(190, 446), Vector2(160, 65), Color("#806347"))
 
     for item in ITEMS:
         var b = Button.new()
         b.text = "؟"
         b.rect_size = Vector2(54, 54)
+        b.hint_tooltip = item.name
         b.rect_position = Vector2(item.pos.x * 504 + 18 - 27, item.pos.y * 570 + 92 - 27)
         b.add_font_override("font", _make_font(24))
         b.connect("pressed", self, "_on_object_pressed", [item.id])
