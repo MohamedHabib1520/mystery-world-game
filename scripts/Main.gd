@@ -242,6 +242,19 @@ func _load_level_catalog():
         if parsed.error == OK and typeof(parsed.result) == TYPE_DICTIONARY:
             level_catalog = parsed.result
 
+func _catalog_level_at(level_number):
+    if level_catalog.empty() or not level_catalog.has("worlds"):
+        return {}
+    var world_index = int((level_number - 1) / 20)
+    var stage_index = int((level_number - 1) % 20)
+    var worlds = level_catalog["worlds"]
+    if world_index < 0 or world_index >= worlds.size():
+        return {}
+    var levels = worlds[world_index].get("levels", [])
+    if stage_index < 0 or stage_index >= levels.size():
+        return {}
+    return levels[stage_index]
+
 func _level_data():
     if level_catalog.empty() or not level_catalog.has("worlds"):
         return {}
@@ -517,10 +530,15 @@ func _show_worlds():
         for n in range(first_level, first_level + 20):
             if completed_levels.has(str(n)):
                 completed += 1
-        var title = ("🔒 " if not unlocked else "") + WORLD_NAMES[i]
+        var world_meta = {}
+        if level_catalog.has("worlds") and i < level_catalog["worlds"].size():
+            world_meta = level_catalog["worlds"][i]
+        var door_state = "🚪 مفتوح" if unlocked else "🔒 باب مغلق"
+        var door_theme = str(world_meta.get("door_theme", ""))
+        var title = ("🔒 " if not unlocked else "✦ ") + WORLD_NAMES[i]
         var detail = "%d / 20 مرحلة" % completed
         var b = Button.new()
-        b.text = title + "\n" + detail
+        b.text = title + "\n" + detail + "\n" + door_state + " • " + door_theme
         b.rect_position = Vector2(18 + col * 252, 110 + row * 148)
         b.rect_size = Vector2(240, 126)
         b.disabled = not unlocked
@@ -547,8 +565,11 @@ func _show_levels():
         var is_done = completed_levels.has(str(level_number))
         var earned_stars = int(level_stars.get(str(level_number), 0))
         var star_text = "★".repeat(earned_stars)
+        var meta = _catalog_level_at(level_number)
+        var room_name = str(meta.get("room", "غرفة"))
+        var door_mark = "🚪" if unlocked else "🔒"
         var b = Button.new()
-        b.text = (str(level_number) + "\n" + star_text) if unlocked else "مغلقة"
+        b.text = (door_mark + " " + str(level_number) + "\n" + room_name + "\n" + star_text) if unlocked else ("🔒 " + str(level_number) + "\n" + room_name)
         b.rect_position = Vector2(22 + col * 128, 145 + row * 135)
         b.rect_size = Vector2(112, 112)
         b.disabled = not unlocked
