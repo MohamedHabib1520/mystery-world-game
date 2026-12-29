@@ -274,12 +274,13 @@ func _target_count():
     return clamp(int(_level_data().get("target_count", available)), 1, available)
 
 func _stage_background_path():
-    # Optional level-specific artwork can be added without changing code:
-    # assets/backgrounds/world_01_variant_01.svg, etc.
+    # Photoreal artwork takes priority when its optimized mobile asset exists.
     var meta = _level_data()
     var explicit_path = str(meta.get("background", ""))
     if explicit_path != "" and ResourceLoader.exists(explicit_path):
         return explicit_path
+    if selected_world == 0 and ResourceLoader.exists("res://assets/backgrounds/room_01_photoreal.jpg"):
+        return "res://assets/backgrounds/room_01_photoreal.jpg"
     var variant = int(meta.get("variant", 1))
     var variant_path = "res://assets/backgrounds/world_%02d_variant_%02d.svg" % [selected_world + 1, variant]
     if ResourceLoader.exists(variant_path):
@@ -645,6 +646,15 @@ func _build_game():
     pause_button.disabled = false
 
     var stage_positions = _stage_positions()
+    var photoreal_scene = selected_world == 0 and ResourceLoader.exists("res://assets/backgrounds/room_01_photoreal.jpg")
+    if photoreal_scene:
+        # Hotspots align with the real objects painted into the first room image.
+        stage_positions = [
+            Vector2(0.25, 0.72), Vector2(0.43, 0.72),
+            Vector2(0.49, 0.60), Vector2(0.82, 0.73),
+            Vector2(0.58, 0.83), Vector2(0.83, 0.51),
+            Vector2(0.26, 0.45), Vector2(0.61, 0.34)
+        ]
     var object_atlas = load("res://assets/objects/world_%02d.svg" % (selected_world + 1))
     if object_atlas == null:
         object_atlas = load("res://assets/objects/world_01.svg")
@@ -670,7 +680,8 @@ func _build_game():
         item_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
         if not targets.has(item.id):
             item_art.modulate = Color(0.72, 0.76, 0.78, 0.82)
-        add_child(item_art)
+        if not photoreal_scene:
+            add_child(item_art)
 
         if targets.has(item.id):
             var b = Button.new()
