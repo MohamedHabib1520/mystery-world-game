@@ -8,17 +8,20 @@ on:
 jobs:
   export-android:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:3.5.3
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare output directory
-        run: mkdir -p build
-      - name: Import project resources
-        run: godot --headless --editor --path . --quit
-      - name: Export debug APK
-        run: godot --headless --path . --export-debug Android build/MysteryWorld-debug.apk
+
+      - name: Install Godot 3.5.3 and Android export tools
+        uses: dulvui/godot-android-export@godot-3
+        with:
+          godot-version: 3.5.3
+
+      - name: Verify APK was created
+        run: |
+          test -s build/MysteryWorld-debug.apk
+          ls -lh build/MysteryWorld-debug.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
