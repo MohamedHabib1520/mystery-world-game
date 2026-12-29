@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120" viewBox="0 0 480 120">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="120" viewBox="0 0 960 120">
 <g  transform="translate(-70 -195)"><ellipse cx="130" cy="275" rx="24" ry="7" fill="#171b1b" opacity=".45"/><circle cx="130" cy="255" r="22" fill="#bd9650" stroke="#302a22" stroke-width="3" stroke-linejoin="round"/><circle cx="130" cy="255" r="16" fill="#e6d5a8"/><path d="M130 244v12l9 5" fill="none" stroke="#51412d" stroke-width="3"/></g>
 <g  transform="translate(-202 -371)"><ellipse cx="382" cy="451" rx="24" ry="7" fill="#171b1b" opacity=".45"/><path d="M360 414q12-7 22 2q10-9 22-2v36q-12-6-22 3q-10-9-22-3Z" fill="#9c3934" stroke="#302a22" stroke-width="3" stroke-linejoin="round"/><path d="M382 417v31" stroke="#e8d7b3" stroke-width="2"/></g>
 <g  transform="translate(30 -500)"><ellipse cx="270" cy="580" rx="24" ry="7" fill="#171b1b" opacity=".45"/><path d="M261 538h18l-3 10q18 17 8 31h-28q-10-14 8-31Z" fill="#4c9995" stroke="#302a22" stroke-width="3" stroke-linejoin="round"/><path d="M258 567h24" stroke="#d8c18b" stroke-width="3"/></g>
 <g  transform="translate(-10 -565)"><ellipse cx="430" cy="645" rx="24" ry="7" fill="#171b1b" opacity=".45"/><circle cx="430" cy="625" r="19" fill="#d18a42" stroke="#302a22" stroke-width="3" stroke-linejoin="round"/><path d="M421 615q9-9 16 0" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/></g>
+<g transform="translate(480 0)"><path d="M60 18l8 17 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2Z" fill="#d7ad55" stroke="#342c22" stroke-width="4"/><circle cx="60" cy="48" r="9" fill="#f4e7c8"/></g>
+<g transform="translate(480 0)"><path d="M180 25h24v12l-5 7v38q-12 12-24 0V44l-5-7V25Z" fill="#d7ad55" stroke="#342c22" stroke-width="4"/><path d="M176 61h32" stroke="#f4e7c8" stroke-width="5"/></g>
+<g transform="translate(480 0)"><circle cx="300" cy="57" r="30" fill="#d7ad55" stroke="#342c22" stroke-width="4"/><circle cx="300" cy="57" r="13" fill="#17232c" stroke="#f4e7c8" stroke-width="4"/></g>
+<g transform="translate(480 0)"><path d="M420 25q-28 0-28 28v39h56V53q0-28-28-28Z" fill="#d7ad55" stroke="#342c22" stroke-width="4"/><path d="M392 55h56M420 25v67" stroke="#f4e7c8" stroke-width="4"/></g>
 </svg>
