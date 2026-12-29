@@ -76,6 +76,7 @@ var unlocked_level = 1
 var completed_levels = {}
 var level_stars = {}
 var coins = 0
+var hint_inventory = 0
 const HINT_COST = 5
 var level_finished = false
 var found = {}
@@ -124,6 +125,7 @@ func _load_progress():
         completed_levels = save_file.get_value("progress", "completed_levels", {})
         level_stars = save_file.get_value("progress", "level_stars", {})
         coins = int(save_file.get_value("progress", "coins", 0))
+        hint_inventory = int(save_file.get_value("progress", "hint_inventory", 0))
     unlocked_level = clamp(unlocked_level, 1, 201)
 
 func _save_progress():
@@ -131,6 +133,7 @@ func _save_progress():
     save_file.set_value("progress", "completed_levels", completed_levels)
     save_file.set_value("progress", "level_stars", level_stars)
     save_file.set_value("progress", "coins", coins)
+    save_file.set_value("progress", "hint_inventory", hint_inventory)
     save_file.save("user://mystery_world_progress.cfg")
 
 func _clear_screen():
@@ -191,10 +194,36 @@ func _show_home():
         total_stars += int(star_value)
     _label("المراحل المكتملة: %d / 200" % done, Vector2(30, 380), Vector2(480, 36), 19, "#e8c46b", true)
     _label("مجموع النجوم: %d / 600" % total_stars, Vector2(30, 420), Vector2(480, 36), 18, "#e8c46b", true)
-    _label("رصيد العملات: %d" % coins, Vector2(30, 455), Vector2(480, 34), 18, "#e8c46b", true)
-    _button("ابدأ اللعب", Vector2(90, 500), Vector2(360, 72), "_show_worlds", [], 25)
-    _button("متابعة اللعب", Vector2(90, 590), Vector2(360, 64), "_continue_game", [], 22)
+    _label("رصيد العملات: %d   |   التلميحات: %d" % [coins, hint_inventory], Vector2(30, 455), Vector2(480, 34), 18, "#e8c46b", true)
+    _button("المتجر", Vector2(90, 485), Vector2(360, 58), "_show_shop", [], 21)
+    _button("ابدأ اللعب", Vector2(90, 555), Vector2(360, 68), "_show_worlds", [], 25)
+    _button("متابعة اللعب", Vector2(90, 640), Vector2(360, 60), "_continue_game", [], 22)
     _label("اللعبة باللغة العربية", Vector2(25, 820), Vector2(490, 60), 17, "#b8c7c8", true)
+
+func _show_shop():
+    screen = "shop"
+    _clear_screen()
+    _background()
+    _label("متجر الأدوات", Vector2(20, 70), Vector2(500, 60), 30, "#f4e7c8", true)
+    _label("رصيدك: %d عملة   |   التلميحات المتاحة: %d" % [coins, hint_inventory], Vector2(20, 145), Vector2(500, 42), 18, "#e8c46b", true)
+    _label("اشترِ حزم تلميحات واستخدمها لاحقاً دون إنترنت", Vector2(20, 205), Vector2(500, 48), 17, "#ffffff", true)
+    _button("3 تلميحات — 12 عملة", Vector2(65, 310), Vector2(410, 72), "_buy_hint_pack", [3, 12], 21)
+    _button("8 تلميحات — 28 عملة", Vector2(65, 410), Vector2(410, 72), "_buy_hint_pack", [8, 28], 21)
+    _button("رجوع", Vector2(20, 880), Vector2(150, 52), "_show_home", [], 19)
+    _label("التلميح الواحد يكلف 5 عملات عند الشراء أثناء اللعب.\nالحزم توفر العملات وتُحفظ على جهازك.", Vector2(25, 540), Vector2(490, 90), 17, "#b8c7c8", true)
+
+func _buy_hint_pack(amount, price):
+    if coins < price:
+        _show_shop_message("عملاتك لا تكفي لشراء هذه الحزمة.")
+        return
+    coins -= price
+    hint_inventory += amount
+    _save_progress()
+    _show_shop_message("تم شراء %d تلميحات بنجاح!" % amount)
+
+func _show_shop_message(message):
+    _show_shop()
+    _label(message, Vector2(25, 700), Vector2(490, 55), 18, "#e8c46b", true)
 
 func _continue_game():
     var level_to_open = clamp(unlocked_level, 1, 200)
@@ -306,7 +335,7 @@ func _build_game():
     task_label.autowrap = true
     time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
     status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
-    hint_button = _button("تلميح (%d)" % HINT_COST, Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
+    hint_button = _button("تلميح (%d)" % hint_inventory if hint_inventory > 0 else "تلميح (5 عملات)", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
     _button("خريطة المراحل", Vector2(45, 860), Vector2(190, 52), "_show_levels", [], 17)
     _refresh_ui()
 
@@ -364,12 +393,15 @@ func _item_name(item_id):
 func _on_hint():
     if game_paused or level_finished:
         return
-    if coins < HINT_COST:
-        status_label.text = "عملاتك لا تكفي! أكمل مرحلة لتحصل على مكافأة."
+    if hint_inventory > 0:
+        hint_inventory -= 1
+    elif coins >= HINT_COST:
+        coins -= HINT_COST
+    else:
+        status_label.text = "لا توجد تلميحات أو عملات كافية. افتح المتجر من الشاشة الرئيسية."
         return
-    coins -= HINT_COST
     _save_progress()
-    hint_button.text = "تلميح (%d)" % HINT_COST
+    hint_button.text = "تلميح (%d)" % hint_inventory if hint_inventory > 0 else "تلميح (5 عملات)"
     if hint_flash_id != "" and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
         object_buttons[hint_flash_id].text = ""
         object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
