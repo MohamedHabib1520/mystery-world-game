@@ -297,7 +297,8 @@ func _build_game():
     panel.rect_size = Vector2(504, 250)
     add_child(panel)
     progress_label = _label("", Vector2(28, 690), Vector2(484, 34), 19, "#f4e7c8", true)
-    _label("ابحث عن الأغراض الأربعة الموجودة في قائمة المهمة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
+    var task_label = _label(_task_text(), Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
+    task_label.autowrap = true
     time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
     status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
     hint_button = _button("تلميح", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
@@ -342,6 +343,12 @@ func _on_object_pressed(item_id):
         hint_flash_left = 0
     status_label.text = "أحسنت! عثرت على: " + _item_name(item_id)
     _refresh_ui()
+
+func _task_text():
+    var names = []
+    for item in _current_items():
+        names.append(item.name)
+    return "ابحث عن: " + " • ".join(names)
 
 func _item_name(item_id):
     for item in _current_items():
