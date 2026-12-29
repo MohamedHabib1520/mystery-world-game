@@ -176,6 +176,10 @@ func _open_level(level_number):
     current_level = level_number
     selected_world = int((current_level - 1) / 20)
     found.clear()
+    elapsed_time = 0.0
+    hint_count = 0
+    hint_flash_id = ""
+    hint_flash_left = 0.0
     screen = "game"
     _build_game()
 
@@ -194,7 +198,10 @@ func _build_game():
 
     for item in ITEMS:
         var b = Button.new()
-        b.text = "؟"
+        b.text = ""
+        b.flat = true
+        b.focus_mode = Control.FOCUS_NONE
+        b.modulate = Color(1, 1, 1, 0.01)
         b.rect_size = Vector2(54, 54)
         b.hint_tooltip = item.name
         b.rect_position = Vector2(item.pos.x * 504 + 18 - 27, item.pos.y * 570 + 92 - 27)
@@ -209,7 +216,8 @@ func _build_game():
     panel.rect_size = Vector2(504, 250)
     add_child(panel)
     progress_label = _label("", Vector2(28, 690), Vector2(484, 34), 19, "#f4e7c8", true)
-    _label("ابحث عن: الساعة • الكتاب الأحمر • المزهرية • الكرة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)\n    time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
+    _label("ابحث عن: الساعة • الكتاب الأحمر • المزهرية • الكرة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
+    time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
     status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
     hint_button = _button("تلميح", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
     _button("خريطة المراحل", Vector2(45, 860), Vector2(190, 52), "_show_levels", [], 17)
@@ -227,14 +235,26 @@ func _on_object_pressed(item_id):
         return
     found[item_id] = true
     object_buttons[item_id].text = "✓"
+    object_buttons[item_id].modulate = Color(0.35, 1, 0.55, 0.9)
     object_buttons[item_id].disabled = true
+    if hint_flash_id == item_id:
+        hint_flash_id = ""
+        hint_flash_left = 0
     status_label.text = "أحسنت! عثرت على غرض جديد."
     _refresh_ui()
 
 func _on_hint():
     for item in ITEMS:
         if not found.has(item.id):
-            status_label.text = "ابحث عن: " + item.name
+            hint_count += 1
+            status_label.text = "تلميح: " + item.name + " — راقب الوميض داخل الغرفة."
+            if hint_flash_id != "" and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
+                object_buttons[hint_flash_id].text = ""
+                object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
+            hint_flash_id = item.id
+            hint_flash_left = 1.8
+            object_buttons[item.id].text = "◉"
+            object_buttons[item.id].modulate = Color(1, 0.82, 0.15, 0.95)
             return
     status_label.text = "رائع! أنهيت المرحلة."
 
@@ -245,7 +265,12 @@ func _refresh_ui():
         if current_level < 200:
             unlocked_level = max(unlocked_level, current_level + 1)
         _save_progress()
-        status_label.text = "ممتاز! أكملت المرحلة وحُفظ تقدمك."
+        var stars = 1
+        if hint_count == 0 and elapsed_time <= 45:
+            stars = 3
+        elif hint_count <= 1 and elapsed_time <= 100:
+            stars = 2
+        status_label.text = "ممتاز! أكملت المرحلة — " + "★".repeat(stars) + "  الوقت " + _format_time(elapsed_time)
         hint_button.text = "المرحلة التالية"
         hint_button.disconnect("pressed", self, "_on_hint")
         hint_button.connect("pressed", self, "_next_level")
