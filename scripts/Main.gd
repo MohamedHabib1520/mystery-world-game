@@ -95,9 +95,7 @@ func _show_home():
     _label("نسخة تطوير أولية - الرسومات ستتحسن في المراحل القادمة", Vector2(25, 820), Vector2(490, 60), 15, "#b8c7c8", true)
 
 func _continue_game():
-    var level_to_open = max(1, unlocked_level - 1)
-    if unlocked_level == 1:
-        level_to_open = 1
+    var level_to_open = clamp(unlocked_level, 1, 200)
     _open_level(level_to_open)
 
 func _show_worlds():
@@ -162,6 +160,13 @@ func _open_level(level_number):
 func _build_game():
     _clear_screen()
     _background()
+    var room_art = TextureRect.new()
+    room_art.texture = load("res://assets/room_01.svg")
+    room_art.rect_position = Vector2(0, 0)
+    room_art.rect_size = Vector2(540, 960)
+    room_art.stretch_mode = TextureRect.STRETCH_SCALE
+    add_child(room_art)
+    move_child(room_art, 1)
     _label(WORLD_NAMES[selected_world] + " - المرحلة " + str(current_level), Vector2(10, 18), Vector2(520, 48), 22, "#f4e7c8", true)
 
     var room_frame = ColorRect.new()
