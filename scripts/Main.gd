@@ -136,6 +136,7 @@ var save_file = ConfigFile.new()
 var music_enabled = true
 var sfx_enabled = true
 var audio_player
+var result_overlay = null
 var audio_playback
 var audio_phase = 0.0
 var music_clock = 0.0
@@ -336,6 +337,7 @@ func _clear_screen():
     time_label = null
     status_label = null
     progress_label = null
+    result_overlay = null
 
 func _background():
     var bg = ColorRect.new()
@@ -757,6 +759,38 @@ func _refresh_ui():
         hint_button.disabled = false
         hint_button.disconnect("pressed", self, "_on_hint")
         hint_button.connect("pressed", self, "_next_level")
+        _show_level_result(stars, reward if first_completion else 0)
+
+func _show_level_result(stars, earned_coins):
+    if result_overlay != null:
+        result_overlay.queue_free()
+    result_overlay = ColorRect.new()
+    result_overlay.color = Color(0.015, 0.025, 0.04, 0.82)
+    result_overlay.anchor_right = 1
+    result_overlay.anchor_bottom = 1
+    result_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    add_child(result_overlay)
+
+    var card = Panel.new()
+    card.rect_position = Vector2(38, 300)
+    card.rect_size = Vector2(464, 360)
+    var card_style = StyleBoxFlat.new()
+    card_style.bg_color = Color("#202d37")
+    card_style.border_color = Color("#d6ad68")
+    card_style.set_border_width_all(3)
+    card_style.set_corner_radius_all(22)
+    card_style.shadow_color = Color(0, 0, 0, 0.55)
+    card_style.shadow_size = 18
+    card.add_stylebox_override("panel", card_style)
+    add_child(card)
+
+    _label("اكتملت المرحلة!", Vector2(55, 335), Vector2(430, 55), 29, "#ffe3a0", true)
+    _label("★".repeat(stars), Vector2(55, 405), Vector2(430, 60), 42, "#ffd45c", true)
+    _label("مكافأتك: %d عملة" % earned_coins, Vector2(55, 475), Vector2(430, 42), 20, "#f4e7c8", true)
+    _label("رصيدك الحالي: %d عملة" % coins, Vector2(55, 520), Vector2(430, 38), 17, "#d9e2e5", true)
+    var next_text = "المرحلة التالية" if current_level < 200 else "العودة للرئيسية"
+    _button(next_text, Vector2(85, 570), Vector2(370, 58), "_next_level", [], 20)
+    _button("خريطة المراحل", Vector2(85, 640), Vector2(370, 52), "_show_levels", [], 18)
 
 func _next_level():
     if current_level < 200:
