@@ -26,6 +26,7 @@ var status_label
 var progress_label
 var hint_button
 var pause_button
+var game_paused = false
 var time_label
 var elapsed_time = 0.0
 var hint_count = 0
@@ -184,6 +185,7 @@ func _show_levels():
         add_child(b)
 
 func _open_level(level_number):
+    game_paused = false
     current_level = level_number
     selected_world = int((current_level - 1) / 20)
     found.clear()
@@ -207,6 +209,8 @@ func _build_game():
     room_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(room_art)
     _label(WORLD_NAMES[selected_world] + " - المرحلة " + str(current_level), Vector2(10, 18), Vector2(520, 48), 22, "#f4e7c8", true)
+    pause_button = _button("إيقاف", Vector2(205, 72), Vector2(130, 42), "_toggle_pause", [], 17)
+    pause_button.disabled = false
 
     for item in ITEMS:
         var b = Button.new()
@@ -315,6 +319,8 @@ func _refresh_ui():
         level_stars[str(current_level)] = max(int(level_stars.get(str(current_level), 0)), stars)
         _save_progress()
         status_label.text = "أحسنت! أنهيت المرحلة — " + "★".repeat(stars) + "  الوقت " + _format_time(elapsed_time)
+        if pause_button != null:
+            pause_button.disabled = true
         hint_button.text = "المرحلة التالية"
         hint_button.disabled = false
         hint_button.disconnect("pressed", self, "_on_hint")
