@@ -118,6 +118,30 @@ func _format_time(value):
     var total = int(value)
     return "%02d:%02d" % [int(total / 60), total % 60]
 
+func _difficulty_name():
+    if selected_world < 3:
+        return "سهل"
+    elif selected_world < 7:
+        return "متوسط"
+    return "صعب"
+
+func _three_star_limit():
+    if selected_world < 3:
+        return 60
+    elif selected_world < 7:
+        return 45
+    return 30
+
+func _two_star_limit():
+    if selected_world < 3:
+        return 120
+    elif selected_world < 7:
+        return 90
+    return 65
+
+func _difficulty_text():
+    return "الصعوبة: %s | 3 نجوم خلال %s" % [_difficulty_name(), _format_time(_three_star_limit())]
+
 func _load_progress():
     var err = save_file.load("user://mystery_world_progress.cfg")
     if err == OK:
@@ -308,6 +332,7 @@ func _build_game():
     room_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(room_art)
     _label(WORLD_NAMES[selected_world] + " - المرحلة " + str(current_level), Vector2(10, 18), Vector2(520, 48), 22, "#f4e7c8", true)
+    _label(_difficulty_text(), Vector2(10, 116), Vector2(520, 30), 16, "#e8c46b", true)
     pause_button = _button("إيقاف", Vector2(205, 72), Vector2(130, 42), "_toggle_pause", [], 17)
     pause_button.disabled = false
 
@@ -428,9 +453,9 @@ func _refresh_ui():
             unlocked_level = max(unlocked_level, current_level + 1)
         _save_progress()
         var stars = 1
-        if hint_count == 0 and elapsed_time <= 45:
+        if hint_count == 0 and elapsed_time <= _three_star_limit():
             stars = 3
-        elif hint_count <= 1 and elapsed_time <= 100:
+        elif hint_count <= 1 and elapsed_time <= _two_star_limit():
             stars = 2
         level_stars[str(current_level)] = max(int(level_stars.get(str(current_level), 0)), stars)
         var reward = 10 + stars * 5
