@@ -235,6 +235,25 @@ func _build_game():
     _button("خريطة المراحل", Vector2(45, 860), Vector2(190, 52), "_show_levels", [], 17)
     _refresh_ui()
 
+func _toggle_pause():
+    if screen != "game" or level_finished:
+        return
+    game_paused = not game_paused
+    if game_paused:
+        pause_button.text = "استئناف"
+        status_label.text = "اللعبة متوقفة مؤقتاً — اضغط استئناف للمتابعة"
+        hint_button.disabled = true
+        for item_id in object_buttons.keys():
+            if not found.has(item_id):
+                object_buttons[item_id].disabled = true
+    else:
+        pause_button.text = "إيقاف"
+        status_label.text = "تابع البحث عن الأغراض المخفية"
+        hint_button.disabled = false
+        for item_id in object_buttons.keys():
+            if not found.has(item_id):
+                object_buttons[item_id].disabled = false
+
 func _add_decoration(pos, size, color):
     var shape = ColorRect.new()
     shape.color = color
