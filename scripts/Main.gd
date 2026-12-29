@@ -11,61 +11,101 @@ const WORLD_ITEMS = [
         {"id":"clock","name":"ساعة جيب","pos":Vector2(0.24,0.266)},
         {"id":"book","name":"كتاب أحمر","pos":Vector2(0.707,0.449)},
         {"id":"vase","name":"مزهرية","pos":Vector2(0.50,0.583)},
-        {"id":"ball","name":"كرة","pos":Vector2(0.796,0.651)}
+        {"id":"ball","name":"كرة","pos":Vector2(0.796,0.651)},
+        {"id":"keychain","name":"ميدالية مفاتيح","pos":Vector2(0.18,0.30)},
+        {"id":"candle","name":"شمعة","pos":Vector2(0.39,0.30)},
+        {"id":"teddy","name":"دب صغير","pos":Vector2(0.61,0.30)},
+        {"id":"photo","name":"صورة قديمة","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"key","name":"مفتاح ذهبي","pos":Vector2(0.18,0.32)},
         {"id":"mask","name":"قناع","pos":Vector2(0.76,0.28)},
         {"id":"scroll","name":"لفافة","pos":Vector2(0.43,0.55)},
-        {"id":"gem","name":"جوهرة زرقاء","pos":Vector2(0.82,0.66)}
+        {"id":"gem","name":"جوهرة زرقاء","pos":Vector2(0.82,0.66)},
+        {"id":"coin","name":"عملة أثرية","pos":Vector2(0.18,0.30)},
+        {"id":"scarab","name":"جعران ذهبي","pos":Vector2(0.39,0.30)},
+        {"id":"brush","name":"فرشاة أثرية","pos":Vector2(0.61,0.30)},
+        {"id":"urn","name":"إناء فخاري","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"lantern","name":"فانوس","pos":Vector2(0.22,0.30)},
         {"id":"hat","name":"قبعة","pos":Vector2(0.70,0.34)},
         {"id":"bottle","name":"زجاجة","pos":Vector2(0.48,0.58)},
-        {"id":"map","name":"خريطة","pos":Vector2(0.80,0.68)}
+        {"id":"map","name":"خريطة","pos":Vector2(0.80,0.68)},
+        {"id":"umbrella","name":"مظلة","pos":Vector2(0.18,0.30)},
+        {"id":"ticket","name":"تذكرة قديمة","pos":Vector2(0.39,0.30)},
+        {"id":"newspaper","name":"صحيفة","pos":Vector2(0.61,0.30)},
+        {"id":"trafficlight","name":"إشارة مرور","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"anchor","name":"مرساة صغيرة","pos":Vector2(0.20,0.31)},
         {"id":"compass","name":"بوصلة","pos":Vector2(0.73,0.29)},
         {"id":"shell","name":"صدفة","pos":Vector2(0.45,0.57)},
-        {"id":"telescope","name":"منظار","pos":Vector2(0.81,0.67)}
+        {"id":"telescope","name":"منظار","pos":Vector2(0.81,0.67)},
+        {"id":"rope","name":"حبل بحري","pos":Vector2(0.18,0.30)},
+        {"id":"wheel","name":"دفة سفينة","pos":Vector2(0.39,0.30)},
+        {"id":"parrot","name":"ببغاء","pos":Vector2(0.61,0.30)},
+        {"id":"anchor_badge","name":"شارة مرساة","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"crown","name":"تاج","pos":Vector2(0.22,0.29)},
         {"id":"shield","name":"درع","pos":Vector2(0.75,0.33)},
         {"id":"sword","name":"سيف","pos":Vector2(0.46,0.57)},
-        {"id":"chalice","name":"كأس ملكي","pos":Vector2(0.81,0.67)}
+        {"id":"chalice","name":"كأس ملكي","pos":Vector2(0.81,0.67)},
+        {"id":"helmet","name":"خوذة فارس","pos":Vector2(0.18,0.30)},
+        {"id":"ring","name":"خاتم ملكي","pos":Vector2(0.39,0.30)},
+        {"id":"seal","name":"ختم ملكي","pos":Vector2(0.61,0.30)},
+        {"id":"torch","name":"شعلة","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"feather","name":"ريشة","pos":Vector2(0.20,0.30)},
         {"id":"mushroom","name":"فطر","pos":Vector2(0.73,0.31)},
         {"id":"nest","name":"عش طائر","pos":Vector2(0.45,0.57)},
-        {"id":"acorn","name":"ثمرة بلوط","pos":Vector2(0.81,0.67)}
+        {"id":"acorn","name":"ثمرة بلوط","pos":Vector2(0.81,0.67)},
+        {"id":"leaf","name":"ورقة شجر","pos":Vector2(0.18,0.30)},
+        {"id":"pinecone","name":"كوز صنوبر","pos":Vector2(0.39,0.30)},
+        {"id":"butterfly","name":"فراشة","pos":Vector2(0.61,0.30)},
+        {"id":"lantern_forest","name":"فانوس غابة","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"flask","name":"قارورة","pos":Vector2(0.20,0.30)},
         {"id":"gear","name":"ترس","pos":Vector2(0.73,0.31)},
         {"id":"testtube","name":"أنبوب اختبار","pos":Vector2(0.45,0.57)},
-        {"id":"battery","name":"بطارية","pos":Vector2(0.81,0.67)}
+        {"id":"battery","name":"بطارية","pos":Vector2(0.81,0.67)},
+        {"id":"magnet","name":"مغناطيس","pos":Vector2(0.18,0.30)},
+        {"id":"microscope","name":"مجهر","pos":Vector2(0.39,0.30)},
+        {"id":"atom","name":"نموذج ذرة","pos":Vector2(0.61,0.30)},
+        {"id":"wrench","name":"مفتاح صيانة","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"bell","name":"جرس","pos":Vector2(0.20,0.30)},
         {"id":"keycard","name":"بطاقة مفتاح","pos":Vector2(0.73,0.31)},
         {"id":"suitcase","name":"حقيبة","pos":Vector2(0.45,0.57)},
-        {"id":"teacup","name":"فنجان","pos":Vector2(0.81,0.67)}
+        {"id":"teacup","name":"فنجان","pos":Vector2(0.81,0.67)},
+        {"id":"pillow","name":"وسادة","pos":Vector2(0.18,0.30)},
+        {"id":"slippers","name":"شبشب","pos":Vector2(0.39,0.30)},
+        {"id":"tray","name":"صينية خدمة","pos":Vector2(0.61,0.30)},
+        {"id":"keytag","name":"ميدالية غرفة","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"pearl","name":"لؤلؤة","pos":Vector2(0.20,0.30)},
         {"id":"starfish","name":"نجم البحر","pos":Vector2(0.73,0.31)},
         {"id":"shell_necklace","name":"عقد صدف","pos":Vector2(0.45,0.57)},
-        {"id":"message","name":"زجاجة رسالة","pos":Vector2(0.81,0.67)}
+        {"id":"message","name":"زجاجة رسالة","pos":Vector2(0.81,0.67)},
+        {"id":"coconut","name":"ثمرة جوز هند","pos":Vector2(0.18,0.30)},
+        {"id":"crab","name":"سلطعون","pos":Vector2(0.39,0.30)},
+        {"id":"coral","name":"مرجان","pos":Vector2(0.61,0.30)},
+        {"id":"seaglass","name":"زجاج مصقول","pos":Vector2(0.82,0.30)}
     ],
     [
         {"id":"diadem","name":"إكليل ملكي","pos":Vector2(0.20,0.30)},
         {"id":"ruby","name":"ياقوتة","pos":Vector2(0.73,0.31)},
         {"id":"scepter","name":"صولجان","pos":Vector2(0.45,0.57)},
-        {"id":"golden_apple","name":"تفاحة ذهبية","pos":Vector2(0.81,0.67)}
+        {"id":"golden_apple","name":"تفاحة ذهبية","pos":Vector2(0.81,0.67)},
+        {"id":"necklace","name":"قلادة ملكية","pos":Vector2(0.18,0.30)},
+        {"id":"goblet","name":"كأس مرصع","pos":Vector2(0.39,0.30)},
+        {"id":"orb","name":"كرة بلورية","pos":Vector2(0.61,0.30)},
+        {"id":"royalfan","name":"مروحة ملكية","pos":Vector2(0.82,0.30)}
     ]
 ]
 
@@ -192,10 +232,10 @@ func _process(delta):
 func _target_count():
     var stage = _level_stage()
     if stage <= 5:
-        return 2
-    elif stage <= 10:
         return 3
-    return 4
+    elif stage <= 10:
+        return 5
+    return 8
 
 func _build_stage_targets():
     # Each level selects a repeatable combination from the world's four
@@ -510,7 +550,7 @@ func _build_game():
     for target in _current_items():
         targets[target.id] = true
     var item_index = 0
-    var art_size = 104 if _level_stage() <= 5 else (96 if _level_stage() <= 14 else 84)
+    var art_size = 82 if _level_stage() <= 5 else (76 if _level_stage() <= 14 else 68)
     for item in WORLD_ITEMS[selected_world]:
         # Every world object is drawn. Only requested targets receive a hit
         # area; the remaining visible objects act as harmless visual decoys.
