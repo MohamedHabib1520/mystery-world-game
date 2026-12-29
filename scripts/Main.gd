@@ -80,6 +80,7 @@ var hint_inventory = 0
 const HINT_COST = 5
 var level_finished = false
 var found = {}
+var stage_targets = []
 var object_buttons = {}
 var status_label
 var progress_label
@@ -196,7 +197,7 @@ func _target_count():
         return 3
     return 4
 
-func _current_items():
+func _build_stage_targets():
     # Each level selects a repeatable combination from the world's four
     # illustrated objects. Early stages request fewer targets; later stages
     # request all four. The same level always keeps the same target list.
@@ -212,6 +213,11 @@ func _current_items():
     for i in range(_target_count()):
         targets.append(pool[i])
     return targets
+
+func _current_items():
+    if stage_targets.empty():
+        return WORLD_ITEMS[selected_world]
+    return stage_targets
 
 func _format_time(value):
     var total = int(value)
@@ -453,6 +459,7 @@ func _open_level(level_number):
     game_paused = false
     current_level = level_number
     selected_world = int((current_level - 1) / 20)
+    stage_targets = _build_stage_targets()
     found.clear()
     level_finished = false
     elapsed_time = 0.0
