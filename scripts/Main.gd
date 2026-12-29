@@ -96,7 +96,30 @@ var save_file = ConfigFile.new()
 func _ready():
     set_process(true)
     _load_progress()
-    _show_home()
+    _show_splash()
+
+func _show_splash():
+    screen = "splash"
+    _clear_screen()
+    _background()
+    var halo = ColorRect.new()
+    halo.color = Color("#203943")
+    halo.rect_position = Vector2(35, 205)
+    halo.rect_size = Vector2(470, 470)
+    add_child(halo)
+    var logo = TextureRect.new()
+    logo.texture = load("res://assets/game_logo.svg")
+    logo.rect_position = Vector2(105, 230)
+    logo.rect_size = Vector2(330, 330)
+    logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(logo)
+    _label("أسرار العالم الغامض", Vector2(20, 590), Vector2(500, 70), 32, "#f4e7c8", true)
+    _label("رحلة البحث تبدأ الآن", Vector2(20, 665), Vector2(500, 42), 20, "#d9bd7d", true)
+    _label("برمجة وتطوير: Mohamed Ahmed Habib", Vector2(15, 875), Vector2(510, 35), 15, "#b8c7c8", true)
+    yield(get_tree().create_timer(3.0), "timeout")
+    if screen == "splash":
+        _show_home()
 
 func _process(delta):
     var active_items = _current_items()
@@ -118,26 +141,42 @@ func _format_time(value):
     var total = int(value)
     return "%02d:%02d" % [int(total / 60), total % 60]
 
+func _level_stage():
+    return int((current_level - 1) % 20) + 1
+
 func _difficulty_name():
-    if selected_world < 3:
-        return "سهل"
-    elif selected_world < 7:
+    var stage = _level_stage()
+    if selected_world >= 7 or stage >= 15:
+        return "صعب"
+    elif selected_world >= 3 or stage >= 8:
         return "متوسط"
-    return "صعب"
+    return "سهل"
 
 func _three_star_limit():
-    if selected_world < 3:
-        return 60
-    elif selected_world < 7:
-        return 45
-    return 30
+    var base_limit = 60
+    if selected_world >= 7:
+        base_limit = 30
+    elif selected_world >= 3:
+        base_limit = 45
+    var stage = _level_stage()
+    if stage >= 15:
+        base_limit = int(base_limit * 0.70)
+    elif stage >= 8:
+        base_limit = int(base_limit * 0.85)
+    return max(base_limit, 15)
 
 func _two_star_limit():
-    if selected_world < 3:
-        return 120
-    elif selected_world < 7:
-        return 90
-    return 65
+    var base_limit = 120
+    if selected_world >= 7:
+        base_limit = 65
+    elif selected_world >= 3:
+        base_limit = 90
+    var stage = _level_stage()
+    if stage >= 15:
+        base_limit = int(base_limit * 0.75)
+    elif stage >= 8:
+        base_limit = int(base_limit * 0.90)
+    return max(base_limit, _three_star_limit() + 10)
 
 func _difficulty_text():
     return "الصعوبة: %s | 3 نجوم خلال %s" % [_difficulty_name(), _format_time(_three_star_limit())]
@@ -222,7 +261,8 @@ func _show_home():
     _button("المتجر", Vector2(90, 485), Vector2(360, 58), "_show_shop", [], 21)
     _button("ابدأ اللعب", Vector2(90, 555), Vector2(360, 68), "_show_worlds", [], 25)
     _button("متابعة اللعب", Vector2(90, 640), Vector2(360, 60), "_continue_game", [], 22)
-    _label("اللعبة باللغة العربية", Vector2(25, 820), Vector2(490, 60), 17, "#b8c7c8", true)
+    _label("اللعبة باللغة العربية", Vector2(25, 790), Vector2(490, 35), 17, "#b8c7c8", true)
+    _label("© جميع حقوق النشر محفوظة — Mohamed Ahmed Habib", Vector2(10, 845), Vector2(520, 38), 14, "#d9bd7d", true)
 
 func _show_shop():
     screen = "shop"
