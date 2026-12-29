@@ -268,7 +268,23 @@ func _level_data():
     return levels[stage_index]
 
 func _target_count():
-    return int(_level_data().get("target_count", 8))
+    # Keep catalog values inside the real object pool so a bad or edited
+    # catalog can never request more objects than the scene can display.
+    var available = WORLD_ITEMS[selected_world].size()
+    return clamp(int(_level_data().get("target_count", available)), 1, available)
+
+func _stage_background_path():
+    # Optional level-specific artwork can be added without changing code:
+    # assets/backgrounds/world_01_variant_01.svg, etc.
+    var meta = _level_data()
+    var explicit_path = str(meta.get("background", ""))
+    if explicit_path != "" and ResourceLoader.exists(explicit_path):
+        return explicit_path
+    var variant = int(meta.get("variant", 1))
+    var variant_path = "res://assets/backgrounds/world_%02d_variant_%02d.svg" % [selected_world + 1, variant]
+    if ResourceLoader.exists(variant_path):
+        return variant_path
+    return "res://assets/room_%02d.svg" % (selected_world + 1)
 
 func _build_stage_targets():
     # Each level selects a repeatable combination from the world's four
@@ -614,8 +630,10 @@ func _build_game():
     _clear_screen()
     _background()
     var room_art = TextureRect.new()
-    var room_path = "res://assets/room_%02d.svg" % (selected_world + 1)
+    var room_path = _stage_background_path()
     room_art.texture = load(room_path)
+    if room_art.texture == null:
+        room_art.texture = load("res://assets/room_01.svg")
     room_art.rect_position = Vector2(0, 0)
     room_art.rect_size = Vector2(540, 960)
     room_art.stretch_mode = TextureRect.STRETCH_SCALE
@@ -628,6 +646,11 @@ func _build_game():
 
     var stage_positions = _stage_positions()
     var object_atlas = load("res://assets/objects/world_%02d.svg" % (selected_world + 1))
+    if object_atlas == null:
+        object_atlas = load("res://assets/objects/world_01.svg")
+    if object_atlas == null:
+        status_label = _label("تعذر تحميل صور الأغراض لهذه المرحلة", Vector2(20, 760), Vector2(500, 50), 18, "#ffcf8a", true)
+        return
     var targets = {}
     for target in _current_items():
         targets[target.id] = true
