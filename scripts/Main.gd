@@ -379,6 +379,17 @@ func _make_button_style(fill, border, shadow = 8):
     style.content_margin_bottom = 8
     return style
 
+func _style_card(button, locked = false):
+    button.add_color_override("font_color", Color("#f7e8ca"))
+    button.add_color_override("font_color_hover", Color("#ffffff"))
+    button.add_color_override("font_color_disabled", Color("#777078"))
+    var normal_fill = "#292b35" if locked else "#3d303c"
+    var normal_border = "#514b52" if locked else "#bd9657"
+    button.add_stylebox_override("normal", _make_button_style(normal_fill, normal_border, 5))
+    button.add_stylebox_override("hover", _make_button_style("#5b4148", "#f0d18e", 8))
+    button.add_stylebox_override("pressed", _make_button_style("#28232e", "#f0d18e", 1))
+    button.add_stylebox_override("disabled", _make_button_style("#252832", "#45434a", 1))
+
 func _button(text_value, pos, size, callback, args = [], font_size = 20):
     var b = Button.new()
     b.text = text_value
@@ -499,6 +510,7 @@ func _show_worlds():
         b.rect_position = Vector2(18 + col * 252, 110 + row * 148)
         b.rect_size = Vector2(240, 126)
         b.disabled = not unlocked
+        _style_card(b, not unlocked)
         b.connect("pressed", self, "_open_world", [i])
         add_child(b)
 
@@ -526,6 +538,7 @@ func _show_levels():
         b.rect_position = Vector2(22 + col * 128, 145 + row * 135)
         b.rect_size = Vector2(112, 112)
         b.disabled = not unlocked
+        _style_card(b, not unlocked)
         b.connect("pressed", self, "_open_level", [level_number])
         add_child(b)
 
@@ -615,8 +628,15 @@ func _build_game():
             object_buttons[item.id] = b
         item_index += 1
 
-    var panel = ColorRect.new()
-    panel.color = Color("#24343b")
+    var panel = Panel.new()
+    var panel_style = StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.10, 0.12, 0.17, 0.96)
+    panel_style.border_color = Color("#c69a56")
+    panel_style.set_border_width_all(2)
+    panel_style.set_corner_radius_all(16)
+    panel_style.shadow_color = Color(0, 0, 0, 0.38)
+    panel_style.shadow_size = 10
+    panel.add_stylebox_override("panel", panel_style)
     panel.rect_position = Vector2(18, 680)
     panel.rect_size = Vector2(504, 250)
     add_child(panel)
