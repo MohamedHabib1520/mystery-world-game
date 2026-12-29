@@ -134,6 +134,7 @@ var hint_flash_id = ""
 var hint_flash_left = 0.0
 var save_file = ConfigFile.new()
 var font_cache = {}
+var level_catalog = {}
 var music_enabled = true
 var sfx_enabled = true
 var audio_player
@@ -190,6 +191,7 @@ func _process_audio():
 
 func _ready():
     set_process(true)
+    _load_level_catalog()
     _load_progress()
     _setup_audio()
     _show_splash()
@@ -232,13 +234,28 @@ func _process(delta):
                 object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
                 hint_flash_id = ""
 
+func _load_level_catalog():
+    var file = File.new()
+    if file.file_exists("res://data/level_catalog.json") and file.open("res://data/level_catalog.json", File.READ) == OK:
+        var parsed = JSON.parse(file.get_as_text())
+        file.close()
+        if parsed.error == OK and typeof(parsed.result) == TYPE_DICTIONARY:
+            level_catalog = parsed.result
+
+func _level_data():
+    if level_catalog.empty() or not level_catalog.has("worlds"):
+        return {}
+    var worlds = level_catalog["worlds"]
+    if selected_world < 0 or selected_world >= worlds.size():
+        return {}
+    var levels = worlds[selected_world].get("levels", [])
+    var stage_index = _level_stage() - 1
+    if stage_index < 0 or stage_index >= levels.size():
+        return {}
+    return levels[stage_index]
+
 func _target_count():
-    var stage = _level_stage()
-    if stage <= 5:
-        return 3
-    elif stage <= 10:
-        return 5
-    return 8
+    return int(_level_data().get("target_count", 8))
 
 func _build_stage_targets():
     # Each level selects a repeatable combination from the world's four
@@ -270,38 +287,13 @@ func _level_stage():
     return int((current_level - 1) % 20) + 1
 
 func _difficulty_name():
-    var stage = _level_stage()
-    if selected_world >= 7 or stage >= 15:
-        return "صعب"
-    elif selected_world >= 3 or stage >= 8:
-        return "متوسط"
-    return "سهل"
+    return str(_level_data().get("difficulty", "متوسط"))
 
 func _three_star_limit():
-    var base_limit = 60
-    if selected_world >= 7:
-        base_limit = 30
-    elif selected_world >= 3:
-        base_limit = 45
-    var stage = _level_stage()
-    if stage >= 15:
-        base_limit = int(base_limit * 0.70)
-    elif stage >= 8:
-        base_limit = int(base_limit * 0.85)
-    return max(base_limit, 15)
+    return int(_level_data().get("three_star_seconds", 60))
 
 func _two_star_limit():
-    var base_limit = 120
-    if selected_world >= 7:
-        base_limit = 65
-    elif selected_world >= 3:
-        base_limit = 90
-    var stage = _level_stage()
-    if stage >= 15:
-        base_limit = int(base_limit * 0.75)
-    elif stage >= 8:
-        base_limit = int(base_limit * 0.90)
-    return max(base_limit, _three_star_limit() + 10)
+    return max(int(_level_data().get("two_star_seconds", 120)), _three_star_limit() + 10)
 
 func _difficulty_text():
     return "الصعوبة: %s | الأغراض المطلوبة: %d | 3 نجوم خلال %s" % [_difficulty_name(), _target_count(), _format_time(_three_star_limit())]
@@ -608,7 +600,7 @@ func _build_game():
     room_art.stretch_mode = TextureRect.STRETCH_SCALE
     room_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(room_art)
-    _label(WORLD_NAMES[selected_world] + " - المرحلة " + str(current_level), Vector2(10, 18), Vector2(520, 48), 22, "#f4e7c8", true)
+    _label(WORLD_NAMES[selected_world] + " - " + str(_level_data().get("room", "المرحلة")) + " - " + str(current_level), Vector2(10, 18), Vector2(520, 48), 20, "#f4e7c8", true)
     _label(_difficulty_text(), Vector2(10, 116), Vector2(520, 30), 16, "#e8c46b", true)
     pause_button = _button("إيقاف", Vector2(205, 72), Vector2(130, 42), "_toggle_pause", [], 17)
     pause_button.disabled = false
