@@ -92,10 +92,63 @@ var hint_count = 0
 var hint_flash_id = ""
 var hint_flash_left = 0.0
 var save_file = ConfigFile.new()
+var music_enabled = true
+var sfx_enabled = true
+var audio_player
+var audio_playback
+var audio_phase = 0.0
+var music_clock = 0.0
+var music_index = 0
+var sfx_frequency = 0.0
+var sfx_left = 0.0
+const AUDIO_RATE = 22050
+const MUSIC_NOTES = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23]
+
+func _setup_audio():
+    var stream = AudioStreamGenerator.new()
+    stream.mix_rate = AUDIO_RATE
+    stream.buffer_length = 0.15
+    audio_player = AudioStreamPlayer.new()
+    audio_player.stream = stream
+    audio_player.volume_db = -12
+    add_child(audio_player)
+    audio_player.play()
+    audio_playback = audio_player.get_stream_playback()
+
+func _play_effect(frequency = 660.0):
+    if sfx_enabled:
+        sfx_frequency = frequency
+        sfx_left = 0.16
+
+func _process_audio():
+    if audio_playback == null:
+        return
+    var frames = audio_playback.get_frames_available()
+    if frames <= 0:
+        return
+    var buffer = PoolVector2Array()
+    buffer.resize(frames)
+    for i in range(frames):
+        var sample = 0.0
+        if music_enabled:
+            music_clock += 1.0 / AUDIO_RATE
+            if music_clock >= 0.32:
+                music_clock -= 0.32
+                music_index = (music_index + 1) % MUSIC_NOTES.size()
+            sample += sin(audio_phase * MUSIC_NOTES[music_index] * 6.28318) * 0.035
+        if sfx_left > 0.0:
+            sample += sin(audio_phase * sfx_frequency * 6.28318) * 0.16 * min(1.0, sfx_left / 0.04)
+            sfx_left -= 1.0 / AUDIO_RATE
+        audio_phase += 1.0 / AUDIO_RATE
+        if audio_phase >= 1.0:
+            audio_phase -= 1.0
+        buffer[i] = Vector2(sample, sample)
+    audio_playback.push_buffer(buffer)
 
 func _ready():
     set_process(true)
     _load_progress()
+    _setup_audio()
     _show_splash()
 
 func _show_splash():
@@ -122,6 +175,7 @@ func _show_splash():
         _show_home()
 
 func _process(delta):
+    _process_audio()
     var active_items = _current_items()
     if screen == "game" and not game_paused and found.size() < active_items.size():
         elapsed_time += delta
@@ -189,6 +243,8 @@ func _load_progress():
         level_stars = save_file.get_value("progress", "level_stars", {})
         coins = int(save_file.get_value("progress", "coins", 0))
         hint_inventory = int(save_file.get_value("progress", "hint_inventory", 0))
+        music_enabled = bool(save_file.get_value("settings", "music_enabled", true))
+        sfx_enabled = bool(save_file.get_value("settings", "sfx_enabled", true))
     unlocked_level = clamp(unlocked_level, 1, 201)
 
 func _save_progress():
@@ -197,6 +253,8 @@ func _save_progress():
     save_file.set_value("progress", "level_stars", level_stars)
     save_file.set_value("progress", "coins", coins)
     save_file.set_value("progress", "hint_inventory", hint_inventory)
+    save_file.set_value("settings", "music_enabled", music_enabled)
+    save_file.set_value("settings", "sfx_enabled", sfx_enabled)
     save_file.save("user://mystery_world_progress.cfg")
 
 func _clear_screen():
@@ -259,10 +317,32 @@ func _show_home():
     _label("مجموع النجوم: %d / 600" % total_stars, Vector2(30, 420), Vector2(480, 36), 18, "#e8c46b", true)
     _label("رصيد العملات: %d   |   التلميحات: %d" % [coins, hint_inventory], Vector2(30, 455), Vector2(480, 34), 18, "#e8c46b", true)
     _button("المتجر", Vector2(90, 485), Vector2(360, 58), "_show_shop", [], 21)
-    _button("ابدأ اللعب", Vector2(90, 555), Vector2(360, 68), "_show_worlds", [], 25)
-    _button("متابعة اللعب", Vector2(90, 640), Vector2(360, 60), "_continue_game", [], 22)
+    _button("إعدادات الصوت", Vector2(90, 550), Vector2(360, 52), "_show_settings", [], 20)
+    _button("ابدأ اللعب", Vector2(90, 615), Vector2(360, 68), "_show_worlds", [], 25)
+    _button("متابعة اللعب", Vector2(90, 690), Vector2(360, 60), "_continue_game", [], 22)
     _label("اللعبة باللغة العربية", Vector2(25, 790), Vector2(490, 35), 17, "#b8c7c8", true)
     _label("© جميع حقوق النشر محفوظة — Mohamed Ahmed Habib", Vector2(10, 845), Vector2(520, 38), 14, "#d9bd7d", true)
+
+
+func _show_settings():
+    screen = "settings"
+    _clear_screen()
+    _background()
+    _label("إعدادات الصوت", Vector2(20, 100), Vector2(500, 65), 30, "#f4e7c8", true)
+    _label("يمكنك تشغيل الموسيقى الهادئة أو كتمها،\nوكذلك التحكم في المؤثرات الصوتية.", Vector2(25, 195), Vector2(490, 75), 18, "#ffffff", true)
+    _button("الموسيقى: " + ("تشغيل" if music_enabled else "كتم"), Vector2(55, 330), Vector2(430, 70), "_toggle_music", [], 22)
+    _button("المؤثرات: " + ("تشغيل" if sfx_enabled else "كتم"), Vector2(55, 430), Vector2(430, 70), "_toggle_sfx", [], 22)
+    _button("رجوع", Vector2(20, 880), Vector2(150, 52), "_show_home", [], 19)
+
+func _toggle_music():
+    music_enabled = not music_enabled
+    _save_progress()
+    _show_settings()
+
+func _toggle_sfx():
+    sfx_enabled = not sfx_enabled
+    _save_progress()
+    _show_settings()
 
 func _show_shop():
     screen = "shop"
@@ -470,6 +550,7 @@ func _on_object_pressed(item_id):
     if game_paused or level_finished or found.has(item_id):
         return
     found[item_id] = true
+    _play_effect(740.0)
     object_buttons[item_id].text = "✓"
     object_buttons[item_id].modulate = Color(0.35, 1, 0.55, 0.9)
     object_buttons[item_id].disabled = true
@@ -502,6 +583,7 @@ func _on_hint():
         status_label.text = "لا توجد تلميحات أو عملات كافية. افتح المتجر من الشاشة الرئيسية."
         return
     _save_progress()
+    _play_effect(520.0)
     hint_button.text = "تلميح (%d)" % hint_inventory if hint_inventory > 0 else "تلميح (5 عملات)"
     if hint_flash_id != "" and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
         object_buttons[hint_flash_id].text = ""
@@ -523,6 +605,7 @@ func _refresh_ui():
     progress_label.text = "تم العثور على %d من %d" % [found.size(), _current_items().size()]
     if found.size() == _current_items().size() and not level_finished:
         level_finished = true
+        _play_effect(880.0)
         var first_completion = not completed_levels.has(str(current_level))
         completed_levels[str(current_level)] = true
         if current_level < 200:
