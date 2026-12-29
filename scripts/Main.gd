@@ -7,10 +7,10 @@ const WORLD_NAMES = [
     "القلعة", "الغابة", "المعمل", "الفندق", "الجزيرة", "القصر الأخير"
 ]
 const ITEMS = [
-    {"id":"clock", "name":"ساعة", "pos":Vector2(0.22, 0.34)},
-    {"id":"book", "name":"كتاب أحمر", "pos":Vector2(0.72, 0.55)},
-    {"id":"vase", "name":"مزهرية", "pos":Vector2(0.48, 0.70)},
-    {"id":"ball", "name":"كرة", "pos":Vector2(0.82, 0.82)}
+    {"id":"clock", "name":"ساعة", "pos":Vector2(0.24, 0.266)},
+    {"id":"book", "name":"كتاب أحمر", "pos":Vector2(0.707, 0.449)},
+    {"id":"vase", "name":"مزهرية", "pos":Vector2(0.50, 0.583)},
+    {"id":"ball", "name":"كرة", "pos":Vector2(0.796, 0.651)}
 ]
 
 var screen = "home"
@@ -204,7 +204,7 @@ func _build_game():
         b.modulate = Color(1, 1, 1, 0.01)
         b.rect_size = Vector2(54, 54)
         b.hint_tooltip = item.name
-        b.rect_position = Vector2(item.pos.x * 504 + 18 - 27, item.pos.y * 570 + 92 - 27)
+        b.rect_position = Vector2(item.pos.x * 540 - 27, item.pos.y * 960 - 27)
         b.add_font_override("font", _make_font(24))
         b.connect("pressed", self, "_on_object_pressed", [item.id])
         add_child(b)
