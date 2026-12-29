@@ -75,6 +75,8 @@ var current_level = 1
 var unlocked_level = 1
 var completed_levels = {}
 var level_stars = {}
+var coins = 0
+const HINT_COST = 5
 var level_finished = false
 var found = {}
 var object_buttons = {}
@@ -121,12 +123,14 @@ func _load_progress():
         unlocked_level = int(save_file.get_value("progress", "unlocked_level", 1))
         completed_levels = save_file.get_value("progress", "completed_levels", {})
         level_stars = save_file.get_value("progress", "level_stars", {})
+        coins = int(save_file.get_value("progress", "coins", 0))
     unlocked_level = clamp(unlocked_level, 1, 201)
 
 func _save_progress():
     save_file.set_value("progress", "unlocked_level", unlocked_level)
     save_file.set_value("progress", "completed_levels", completed_levels)
     save_file.set_value("progress", "level_stars", level_stars)
+    save_file.set_value("progress", "coins", coins)
     save_file.save("user://mystery_world_progress.cfg")
 
 func _clear_screen():
@@ -187,6 +191,7 @@ func _show_home():
         total_stars += int(star_value)
     _label("المراحل المكتملة: %d / 200" % done, Vector2(30, 380), Vector2(480, 36), 19, "#e8c46b", true)
     _label("مجموع النجوم: %d / 600" % total_stars, Vector2(30, 420), Vector2(480, 36), 18, "#e8c46b", true)
+    _label("رصيد العملات: %d" % coins, Vector2(30, 455), Vector2(480, 34), 18, "#e8c46b", true)
     _button("ابدأ اللعب", Vector2(90, 500), Vector2(360, 72), "_show_worlds", [], 25)
     _button("متابعة اللعب", Vector2(90, 590), Vector2(360, 64), "_continue_game", [], 22)
     _label("اللعبة باللغة العربية", Vector2(25, 820), Vector2(490, 60), 17, "#b8c7c8", true)
@@ -301,7 +306,7 @@ func _build_game():
     task_label.autowrap = true
     time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
     status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
-    hint_button = _button("تلميح", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
+    hint_button = _button("تلميح (%d)" % HINT_COST, Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
     _button("خريطة المراحل", Vector2(45, 860), Vector2(190, 52), "_show_levels", [], 17)
     _refresh_ui()
 
@@ -359,6 +364,12 @@ func _item_name(item_id):
 func _on_hint():
     if game_paused or level_finished:
         return
+    if coins < HINT_COST:
+        status_label.text = "عملاتك لا تكفي! أكمل مرحلة لتحصل على مكافأة."
+        return
+    coins -= HINT_COST
+    _save_progress()
+    hint_button.text = "تلميح (%d)" % HINT_COST
     if hint_flash_id != "" and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
         object_buttons[hint_flash_id].text = ""
         object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
@@ -379,6 +390,7 @@ func _refresh_ui():
     progress_label.text = "تم العثور على %d من %d" % [found.size(), _current_items().size()]
     if found.size() == _current_items().size() and not level_finished:
         level_finished = true
+        var first_completion = not completed_levels.has(str(current_level))
         completed_levels[str(current_level)] = true
         if current_level < 200:
             unlocked_level = max(unlocked_level, current_level + 1)
@@ -389,8 +401,11 @@ func _refresh_ui():
         elif hint_count <= 1 and elapsed_time <= 100:
             stars = 2
         level_stars[str(current_level)] = max(int(level_stars.get(str(current_level), 0)), stars)
+        var reward = 10 + stars * 5
+        if first_completion:
+            coins += reward
         _save_progress()
-        status_label.text = "أحسنت! أنهيت المرحلة — " + "★".repeat(stars) + "  الوقت " + _format_time(elapsed_time)
+        status_label.text = "أحسنت! " + "★".repeat(stars) + " | مكافأة: +" + str(reward if first_completion else 0) + " عملة | الرصيد: " + str(coins)
         if pause_button != null:
             pause_button.disabled = true
         hint_button.text = "المرحلة التالية"
