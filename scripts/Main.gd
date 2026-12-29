@@ -133,6 +133,7 @@ var hint_count = 0
 var hint_flash_id = ""
 var hint_flash_left = 0.0
 var save_file = ConfigFile.new()
+var font_cache = {}
 var music_enabled = true
 var sfx_enabled = true
 var audio_player
@@ -355,12 +356,29 @@ func _brand_background():
     art.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(art)
 
+func _ui_font(font_size):
+    var size = max(12, int(font_size))
+    if font_cache.has(size):
+        return font_cache[size]
+    var data = DynamicFontData.new()
+    data.font_path = "res://assets/fonts/Amiri-Regular.ttf"
+    data.antialiased = true
+    var font = DynamicFont.new()
+    font.font_data = data
+    font.size = size
+    font.use_filter = true
+    font_cache[size] = font
+    return font
+
 func _label(text_value, pos, size, font_size, color = "#f4e7c8", centered = false):
     var label = Label.new()
     label.text = str(text_value)
     label.rect_position = pos
     label.rect_size = size
+    label.add_font_override("font", _ui_font(font_size))
     label.add_color_override("font_color", Color(color))
+    label.valign = Label.VALIGN_CENTER
+    label.autowrap = true
     if centered:
         label.align = Label.ALIGN_CENTER
     add_child(label)
@@ -382,6 +400,7 @@ func _make_button_style(fill, border, shadow = 8):
     return style
 
 func _style_card(button, locked = false):
+    button.add_font_override("font", _ui_font(22))
     button.add_color_override("font_color", Color("#f7e8ca"))
     button.add_color_override("font_color_hover", Color("#ffffff"))
     button.add_color_override("font_color_disabled", Color("#777078"))
@@ -401,6 +420,7 @@ func _button(text_value, pos, size, callback, args = [], font_size = 20):
     b.add_color_override("font_color_hover", Color("#ffffff"))
     b.add_color_override("font_color_pressed", Color("#ffe7a0"))
     b.add_color_override("font_color_disabled", Color("#8e8170"))
+    b.add_font_override("font", _ui_font(font_size))
     b.add_stylebox_override("normal", _make_button_style("#49313b", "#d6a95c", 7))
     b.add_stylebox_override("hover", _make_button_style("#62404a", "#f3d18b", 9))
     b.add_stylebox_override("pressed", _make_button_style("#302631", "#f3d18b", 2))
