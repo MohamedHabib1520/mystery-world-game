@@ -6,11 +6,67 @@ const WORLD_NAMES = [
     "البيت القديم", "المتحف الغامض", "المدينة المهجورة", "السفينة",
     "القلعة", "الغابة", "المعمل", "الفندق", "الجزيرة", "القصر الأخير"
 ]
-const ITEMS = [
-    {"id":"clock", "name":"ساعة", "pos":Vector2(0.24, 0.266)},
-    {"id":"book", "name":"كتاب أحمر", "pos":Vector2(0.707, 0.449)},
-    {"id":"vase", "name":"مزهرية", "pos":Vector2(0.50, 0.583)},
-    {"id":"ball", "name":"كرة", "pos":Vector2(0.796, 0.651)}
+const WORLD_ITEMS = [
+    [
+        {"id":"clock","name":"ساعة جيب","pos":Vector2(0.24,0.266)},
+        {"id":"book","name":"كتاب أحمر","pos":Vector2(0.707,0.449)},
+        {"id":"vase","name":"مزهرية","pos":Vector2(0.50,0.583)},
+        {"id":"ball","name":"كرة","pos":Vector2(0.796,0.651)}
+    ],
+    [
+        {"id":"key","name":"مفتاح ذهبي","pos":Vector2(0.18,0.32)},
+        {"id":"mask","name":"قناع","pos":Vector2(0.76,0.28)},
+        {"id":"scroll","name":"لفافة","pos":Vector2(0.43,0.55)},
+        {"id":"gem","name":"جوهرة زرقاء","pos":Vector2(0.82,0.66)}
+    ],
+    [
+        {"id":"lantern","name":"فانوس","pos":Vector2(0.22,0.30)},
+        {"id":"hat","name":"قبعة","pos":Vector2(0.70,0.34)},
+        {"id":"bottle","name":"زجاجة","pos":Vector2(0.48,0.58)},
+        {"id":"map","name":"خريطة","pos":Vector2(0.80,0.68)}
+    ],
+    [
+        {"id":"anchor","name":"مرساة صغيرة","pos":Vector2(0.20,0.31)},
+        {"id":"compass","name":"بوصلة","pos":Vector2(0.73,0.29)},
+        {"id":"shell","name":"صدفة","pos":Vector2(0.45,0.57)},
+        {"id":"telescope","name":"منظار","pos":Vector2(0.81,0.67)}
+    ],
+    [
+        {"id":"crown","name":"تاج","pos":Vector2(0.22,0.29)},
+        {"id":"shield","name":"درع","pos":Vector2(0.75,0.33)},
+        {"id":"sword","name":"سيف","pos":Vector2(0.46,0.57)},
+        {"id":"chalice","name":"كأس ملكي","pos":Vector2(0.81,0.67)}
+    ],
+    [
+        {"id":"feather","name":"ريشة","pos":Vector2(0.20,0.30)},
+        {"id":"mushroom","name":"فطر","pos":Vector2(0.73,0.31)},
+        {"id":"nest","name":"عش طائر","pos":Vector2(0.45,0.57)},
+        {"id":"acorn","name":"ثمرة بلوط","pos":Vector2(0.81,0.67)}
+    ],
+    [
+        {"id":"flask","name":"قارورة","pos":Vector2(0.20,0.30)},
+        {"id":"gear","name":"ترس","pos":Vector2(0.73,0.31)},
+        {"id":"testtube","name":"أنبوب اختبار","pos":Vector2(0.45,0.57)},
+        {"id":"battery","name":"بطارية","pos":Vector2(0.81,0.67)}
+    ],
+    [
+        {"id":"bell","name":"جرس","pos":Vector2(0.20,0.30)},
+        {"id":"keycard","name":"بطاقة مفتاح","pos":Vector2(0.73,0.31)},
+        {"id":"suitcase","name":"حقيبة","pos":Vector2(0.45,0.57)},
+        {"id":"teacup","name":"فنجان","pos":Vector2(0.81,0.67)}
+    ],
+    [
+        {"id":"pearl","name":"لؤلؤة","pos":Vector2(0.20,0.30)},
+        {"id":"starfish","name":"نجم البحر","pos":Vector2(0.73,0.31)},
+        {"id":"shell_necklace","name":"عقد صدف","pos":Vector2(0.45,0.57)},
+        {"id":"message","name":"زجاجة رسالة","pos":Vector2(0.81,0.67)}
+    ],
+    [
+        {"id":"diadem","name":"إكليل ملكي","pos":Vector2(0.20,0.30)},
+        {"id":"ruby","name":"ياقوتة","pos":Vector2(0.73,0.31)},
+        {"id":"scepter","name":"صولجان","pos":Vector2(0.45,0.57)},
+        {"id":"golden_apple","name":"تفاحة ذهبية","pos":Vector2(0.81,0.67)}
+    ]
 ]
 
 var screen = "home"
@@ -40,7 +96,8 @@ func _ready():
     _show_home()
 
 func _process(delta):
-    if screen == "game" and not game_paused and found.size() < ITEMS.size():
+    var active_items = _current_items()
+    if screen == "game" and not game_paused and found.size() < active_items.size():
         elapsed_time += delta
         if time_label != null and int(elapsed_time) != int(elapsed_time - delta):
             time_label.text = "الوقت: " + _format_time(elapsed_time)
@@ -50,6 +107,9 @@ func _process(delta):
                 object_buttons[hint_flash_id].text = ""
                 object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
                 hint_flash_id = ""
+
+func _current_items():
+    return WORLD_ITEMS[selected_world]
 
 func _format_time(value):
     var total = int(value)
@@ -217,7 +277,7 @@ func _build_game():
     pause_button = _button("إيقاف", Vector2(205, 72), Vector2(130, 42), "_toggle_pause", [], 17)
     pause_button.disabled = false
 
-    for item in ITEMS:
+    for item in _current_items():
         var b = Button.new()
         b.text = ""
         b.flat = true
@@ -237,7 +297,7 @@ func _build_game():
     panel.rect_size = Vector2(504, 250)
     add_child(panel)
     progress_label = _label("", Vector2(28, 690), Vector2(484, 34), 19, "#f4e7c8", true)
-    _label("ابحث عن: الساعة • الكتاب الأحمر • المزهرية • الكرة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
+    _label("ابحث عن الأغراض الأربعة الموجودة في قائمة المهمة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
     time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
     status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
     hint_button = _button("تلميح", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
@@ -284,7 +344,7 @@ func _on_object_pressed(item_id):
     _refresh_ui()
 
 func _item_name(item_id):
-    for item in ITEMS:
+    for item in _current_items():
         if item.id == item_id:
             return item.name
     return "غرض مخفي"
@@ -295,9 +355,9 @@ func _on_hint():
     if hint_flash_id != "" and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
         object_buttons[hint_flash_id].text = ""
         object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
-    for offset in range(ITEMS.size()):
-        var index = (hint_count + offset) % ITEMS.size()
-        var item = ITEMS[index]
+    for offset in range(_current_items().size()):
+        var index = (hint_count + offset) % _current_items().size()
+        var item = _current_items()[index]
         if not found.has(item.id):
             hint_count += 1
             status_label.text = "تلميح: " + item.name + " — راقب الوميض داخل الغرفة."
@@ -309,8 +369,8 @@ func _on_hint():
     status_label.text = "رائع! أنهيت المرحلة."
 
 func _refresh_ui():
-    progress_label.text = "تم العثور على %d من %d" % [found.size(), ITEMS.size()]
-    if found.size() == ITEMS.size() and not level_finished:
+    progress_label.text = "تم العثور على %d من %d" % [found.size(), _current_items().size()]
+    if found.size() == _current_items().size() and not level_finished:
         level_finished = true
         completed_levels[str(current_level)] = true
         if current_level < 200:
