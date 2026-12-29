@@ -23,7 +23,7 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-32 build-tools;32.0.0'
 
-      - name: Set up Java 11 for Godot export
+      - name: Set up Java 11 for Godot 3 export
         uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -40,8 +40,23 @@ jobs:
           mkdir -p ~/.local/share/godot/templates/3.5.3.stable
           unzip -q Godot_v3.5.3-stable_export_templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. ~/.local/share/godot/templates/3.5.3.stable/
-          mkdir -p ~/.config/godot
-          printf '[gd_resource type="EditorSettings" format=2]\\n\\n[resource]\\nexport/android/android_sdk_path = "%s"\\n' "$ANDROID_SDK_ROOT" > ~/.config/godot/editor_settings-3.tres
+
+      - name: Configure Android SDK and debug signing key
+        shell: bash
+        run: |
+          set -e
+          mkdir -p ~/.config/godot ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -validity 10000 -keyalg RSA -keysize 2048
+          cat > ~/.config/godot/editor_settings-3.tres <<EOF
+          [gd_resource type="EditorSettings" format=2]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          cat ~/.config/godot/editor_settings-3.tres
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
