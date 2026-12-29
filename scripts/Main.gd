@@ -320,6 +320,25 @@ func _open_level(level_number):
     screen = "game"
     _build_game()
 
+func _stage_positions():
+    # Eight safe display anchors inside the illustrated room. Their order is
+    # shuffled once per world/level using a stable seed, so replaying a level
+    # always produces the same layout.
+    var positions = [
+        Vector2(0.20, 0.30), Vector2(0.50, 0.30),
+        Vector2(0.80, 0.30), Vector2(0.25, 0.47),
+        Vector2(0.72, 0.47), Vector2(0.42, 0.59),
+        Vector2(0.65, 0.66), Vector2(0.82, 0.66)
+    ]
+    var rng = RandomNumberGenerator.new()
+    rng.seed = int((selected_world + 1) * 100000 + current_level * 7919)
+    for i in range(positions.size() - 1, 0, -1):
+        var j = rng.randi_range(0, i)
+        var temp = positions[i]
+        positions[i] = positions[j]
+        positions[j] = temp
+    return positions
+
 func _build_game():
     _clear_screen()
     _background()
@@ -336,19 +355,36 @@ func _build_game():
     pause_button = _button("إيقاف", Vector2(205, 72), Vector2(130, 42), "_toggle_pause", [], 17)
     pause_button.disabled = false
 
+    var stage_positions = _stage_positions()
+    var object_atlas = load("res://assets/objects/world_%02d.svg" % (selected_world + 1))
+    var item_index = 0
     for item in _current_items():
+        # Each target's own illustration is a cropped cell from this world's
+        # SVG atlas. The art and its transparent hit area share one position.
+        var item_texture = AtlasTexture.new()
+        item_texture.atlas = object_atlas
+        item_texture.region = Rect2(item_index * 120, 0, 120, 120)
+        var item_art = TextureRect.new()
+        item_art.texture = item_texture
+        item_art.rect_size = Vector2(96, 96)
+        item_art.rect_position = Vector2(stage_positions[item_index].x * 540 - 48, stage_positions[item_index].y * 960 - 48)
+        item_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        item_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        add_child(item_art)
+
         var b = Button.new()
         b.text = ""
         b.flat = true
         b.focus_mode = Control.FOCUS_NONE
         b.modulate = Color(1, 1, 1, 0.01)
-        b.rect_size = Vector2(54, 54)
+        b.rect_size = Vector2(72, 72)
         b.hint_tooltip = item.name
-        b.rect_position = Vector2(item.pos.x * 540 - 27, item.pos.y * 960 - 27)
+        b.rect_position = Vector2(stage_positions[item_index].x * 540 - 36, stage_positions[item_index].y * 960 - 36)
         b.add_font_override("font", _make_font(24))
         b.connect("pressed", self, "_on_object_pressed", [item.id])
         add_child(b)
         object_buttons[item.id] = b
+        item_index += 1
 
     var panel = ColorRect.new()
     panel.color = Color("#24343b")
