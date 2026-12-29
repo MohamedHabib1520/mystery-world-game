@@ -23,11 +23,33 @@ var object_buttons = {}
 var status_label
 var progress_label
 var hint_button
+var time_label
+var elapsed_time = 0.0
+var hint_count = 0
+var hint_flash_id = ""
+var hint_flash_left = 0.0
 var save_file = ConfigFile.new()
 
 func _ready():
+    set_process(true)
     _load_progress()
     _show_home()
+
+func _process(delta):
+    if screen == "game" and found.size() < ITEMS.size():
+        elapsed_time += delta
+        if time_label != null and int(elapsed_time) != int(elapsed_time - delta):
+            time_label.text = "الوقت: " + _format_time(elapsed_time)
+        if hint_flash_left > 0:
+            hint_flash_left -= delta
+            if hint_flash_left <= 0 and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
+                object_buttons[hint_flash_id].text = ""
+                object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
+                hint_flash_id = ""
+
+func _format_time(value):
+    var total = int(value)
+    return "%02d:%02d" % [int(total / 60), total % 60]
 
 func _load_progress():
     var err = save_file.load("user://mystery_world_progress.cfg")
@@ -187,7 +209,7 @@ func _build_game():
     panel.rect_size = Vector2(504, 250)
     add_child(panel)
     progress_label = _label("", Vector2(28, 690), Vector2(484, 34), 19, "#f4e7c8", true)
-    _label("الأشياء المطلوبة: ساعة - كتاب أحمر - مزهرية - كرة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
+    _label("ابحث عن: الساعة • الكتاب الأحمر • المزهرية • الكرة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)\n    time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
     status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
     hint_button = _button("تلميح", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
     _button("خريطة المراحل", Vector2(45, 860), Vector2(190, 52), "_show_levels", [], 17)
