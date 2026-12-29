@@ -364,14 +364,34 @@ func _label(text_value, pos, size, font_size, color = "#f4e7c8", centered = fals
     add_child(label)
     return label
 
+func _make_button_style(fill, border, shadow = 8):
+    var style = StyleBoxFlat.new()
+    style.bg_color = Color(fill)
+    style.border_color = Color(border)
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(13)
+    style.shadow_color = Color(0, 0, 0, 0.32)
+    style.shadow_size = shadow
+    style.shadow_offset = Vector2(0, 3)
+    style.content_margin_left = 12
+    style.content_margin_right = 12
+    style.content_margin_top = 8
+    style.content_margin_bottom = 8
+    return style
+
 func _button(text_value, pos, size, callback, args = [], font_size = 20):
     var b = Button.new()
     b.text = text_value
     b.rect_position = pos
     b.rect_size = size
-    b.add_color_override("font_color", Color("#fff4d8"))
+    b.add_color_override("font_color", Color("#fff1cf"))
     b.add_color_override("font_color_hover", Color("#ffffff"))
-    b.add_color_override("font_color_pressed", Color("#ffe29a"))
+    b.add_color_override("font_color_pressed", Color("#ffe7a0"))
+    b.add_color_override("font_color_disabled", Color("#8e8170"))
+    b.add_stylebox_override("normal", _make_button_style("#49313b", "#d6a95c", 7))
+    b.add_stylebox_override("hover", _make_button_style("#62404a", "#f3d18b", 9))
+    b.add_stylebox_override("pressed", _make_button_style("#302631", "#f3d18b", 2))
+    b.add_stylebox_override("disabled", _make_button_style("#292b31", "#62545a", 2))
     b.connect("pressed", self, callback, args)
     add_child(b)
     return b
