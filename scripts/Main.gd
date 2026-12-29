@@ -195,22 +195,23 @@ func _ready():
 func _show_splash():
     screen = "splash"
     _clear_screen()
-    _background()
-    var halo = ColorRect.new()
-    halo.color = Color("#203943")
-    halo.rect_position = Vector2(35, 205)
-    halo.rect_size = Vector2(470, 470)
-    add_child(halo)
+    _brand_background()
+    var shade = ColorRect.new()
+    shade.color = Color(0.02, 0.06, 0.10, 0.28)
+    shade.anchor_right = 1
+    shade.anchor_bottom = 1
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(shade)
     var logo = TextureRect.new()
     logo.texture = load("res://assets/game_logo.svg")
-    logo.rect_position = Vector2(105, 230)
-    logo.rect_size = Vector2(330, 330)
+    logo.rect_position = Vector2(120, 330)
+    logo.rect_size = Vector2(300, 300)
     logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(logo)
-    _label("أسرار العالم الغامض", Vector2(20, 590), Vector2(500, 70), 32, "#f4e7c8", true)
-    _label("رحلة البحث تبدأ الآن", Vector2(20, 665), Vector2(500, 42), 20, "#d9bd7d", true)
-    _label("برمجة وتطوير: Mohamed Ahmed Habib", Vector2(15, 875), Vector2(510, 35), 15, "#b8c7c8", true)
+    _label("MYSTERY WORLD", Vector2(20, 660), Vector2(500, 62), 34, "#ffe6a3", true)
+    _label("HIDDEN OBJECT ADVENTURE", Vector2(20, 720), Vector2(500, 38), 17, "#f4e6c6", true)
+    _label("Created by Mohamed Ahmed Habib", Vector2(15, 890), Vector2(510, 30), 14, "#e2d2ae", true)
     yield(get_tree().create_timer(3.0), "timeout")
     if screen == "splash":
         _show_home()
@@ -338,10 +339,19 @@ func _clear_screen():
 
 func _background():
     var bg = ColorRect.new()
-    bg.color = Color("#17232c")
+    bg.color = Color("#101c28")
     bg.anchor_right = 1
     bg.anchor_bottom = 1
     add_child(bg)
+
+func _brand_background():
+    var art = TextureRect.new()
+    art.texture = load("res://assets/title_background.svg")
+    art.rect_position = Vector2.ZERO
+    art.rect_size = Vector2(540, 960)
+    art.stretch_mode = TextureRect.STRETCH_SCALE
+    art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(art)
 
 func _label(text_value, pos, size, font_size, color = "#f4e7c8", centered = false):
     var label = Label.new()
@@ -349,7 +359,6 @@ func _label(text_value, pos, size, font_size, color = "#f4e7c8", centered = fals
     label.rect_position = pos
     label.rect_size = size
     label.add_color_override("font_color", Color(color))
-    label.add_font_override("font", _make_font(font_size))
     if centered:
         label.align = Label.ALIGN_CENTER
     add_child(label)
@@ -360,37 +369,44 @@ func _button(text_value, pos, size, callback, args = [], font_size = 20):
     b.text = text_value
     b.rect_position = pos
     b.rect_size = size
-    b.add_font_override("font", _make_font(font_size))
+    b.add_color_override("font_color", Color("#fff4d8"))
+    b.add_color_override("font_color_hover", Color("#ffffff"))
+    b.add_color_override("font_color_pressed", Color("#ffe29a"))
     b.connect("pressed", self, callback, args)
     add_child(b)
     return b
 
-func _make_font(size):
-    var font = DynamicFont.new()
-    font.size = size
-    return font
-
 func _show_home():
     screen = "home"
     _clear_screen()
-    _background()
-    _label("أسرار العالم الغامض", Vector2(20, 150), Vector2(500, 70), 32, "#f4e7c8", true)
-    _label("لعبة البحث عن الأشياء المخفية", Vector2(20, 220), Vector2(500, 35), 19, "#9fb7b7", true)
-    _label("اكتشف الأشياء المخفية وافتح عوالم جديدة", Vector2(25, 310), Vector2(490, 55), 19, "#ffffff", true)
+    _brand_background()
+    var veil = ColorRect.new()
+    veil.color = Color(0.02, 0.05, 0.08, 0.40)
+    veil.anchor_right = 1
+    veil.anchor_bottom = 1
+    veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(veil)
+    var logo = TextureRect.new()
+    logo.texture = load("res://assets/game_logo.svg")
+    logo.rect_position = Vector2(185, 48)
+    logo.rect_size = Vector2(170, 170)
+    logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(logo)
+    _label("MYSTERY WORLD", Vector2(20, 220), Vector2(500, 55), 30, "#ffe6a3", true)
+    _label("HIDDEN OBJECT ADVENTURE", Vector2(20, 270), Vector2(500, 32), 15, "#f4e6c6", true)
+    _label("اكتشف الأسرار وابحث عن الأشياء المخفية", Vector2(20, 325), Vector2(500, 42), 18, "#ffffff", true)
     var done = completed_levels.size()
     var total_stars = 0
     for star_value in level_stars.values():
         total_stars += int(star_value)
-    _label("المراحل المكتملة: %d / 200" % done, Vector2(30, 380), Vector2(480, 36), 19, "#e8c46b", true)
-    _label("مجموع النجوم: %d / 600" % total_stars, Vector2(30, 420), Vector2(480, 36), 18, "#e8c46b", true)
-    _label("رصيد العملات: %d   |   التلميحات: %d" % [coins, hint_inventory], Vector2(30, 455), Vector2(480, 34), 18, "#e8c46b", true)
-    _button("المتجر", Vector2(90, 485), Vector2(360, 58), "_show_shop", [], 21)
-    _button("إعدادات الصوت", Vector2(90, 550), Vector2(360, 52), "_show_settings", [], 20)
-    _button("ابدأ اللعب", Vector2(90, 615), Vector2(360, 68), "_show_worlds", [], 25)
-    _button("متابعة اللعب", Vector2(90, 690), Vector2(360, 60), "_continue_game", [], 22)
-    _label("اللعبة باللغة العربية", Vector2(25, 790), Vector2(490, 35), 17, "#b8c7c8", true)
-    _label("© جميع حقوق النشر محفوظة — Mohamed Ahmed Habib", Vector2(10, 845), Vector2(520, 38), 14, "#d9bd7d", true)
-
+    _label("المراحل: %d / 200     ★ %d / 600" % [done, total_stars], Vector2(25, 385), Vector2(490, 34), 17, "#ffe19a", true)
+    _label("العملات: %d     |     التلميحات: %d" % [coins, hint_inventory], Vector2(25, 422), Vector2(490, 32), 16, "#ffe19a", true)
+    _button("ابدأ المغامرة", Vector2(75, 490), Vector2(390, 68), "_show_worlds", [], 23)
+    _button("متابعة اللعب", Vector2(75, 570), Vector2(390, 58), "_continue_game", [], 20)
+    _button("المتجر", Vector2(75, 640), Vector2(185, 54), "_show_shop", [], 18)
+    _button("إعدادات الصوت", Vector2(275, 640), Vector2(190, 54), "_show_settings", [], 17)
+    _label("© جميع حقوق النشر محفوظة — Mohamed Ahmed Habib", Vector2(10, 880), Vector2(520, 34), 13, "#e6d3a8", true)
 
 func _show_settings():
     screen = "settings"
@@ -462,7 +478,6 @@ func _show_worlds():
         b.text = title + "\n" + detail
         b.rect_position = Vector2(18 + col * 252, 110 + row * 148)
         b.rect_size = Vector2(240, 126)
-        b.add_font_override("font", _make_font(18))
         b.disabled = not unlocked
         b.connect("pressed", self, "_open_world", [i])
         add_child(b)
@@ -490,7 +505,6 @@ func _show_levels():
         b.text = (str(level_number) + "\n" + star_text) if unlocked else "مغلقة"
         b.rect_position = Vector2(22 + col * 128, 145 + row * 135)
         b.rect_size = Vector2(112, 112)
-        b.add_font_override("font", _make_font(22))
         b.disabled = not unlocked
         b.connect("pressed", self, "_open_level", [level_number])
         add_child(b)
@@ -576,7 +590,6 @@ func _build_game():
             b.rect_size = Vector2(72, 72)
             b.hint_tooltip = item.name
             b.rect_position = Vector2(stage_positions[item_index].x * 540 - 36, stage_positions[item_index].y * 960 - 36)
-            b.add_font_override("font", _make_font(24))
             b.connect("pressed", self, "_on_object_pressed", [item.id])
             add_child(b)
             object_buttons[item.id] = b
