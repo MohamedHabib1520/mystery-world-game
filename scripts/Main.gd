@@ -25,6 +25,7 @@ var object_buttons = {}
 var status_label
 var progress_label
 var hint_button
+var pause_button
 var time_label
 var elapsed_time = 0.0
 var hint_count = 0
@@ -242,7 +243,7 @@ func _add_decoration(pos, size, color):
     add_child(shape)
 
 func _on_object_pressed(item_id):
-    if found.has(item_id):
+    if game_paused or level_finished or found.has(item_id):
         return
     found[item_id] = true
     object_buttons[item_id].text = "✓"
@@ -261,13 +262,17 @@ func _item_name(item_id):
     return "غرض مخفي"
 
 func _on_hint():
-    for item in ITEMS:
+    if game_paused or level_finished:
+        return
+    if hint_flash_id != "" and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
+        object_buttons[hint_flash_id].text = ""
+        object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
+    for offset in range(ITEMS.size()):
+        var index = (hint_count + offset) % ITEMS.size()
+        var item = ITEMS[index]
         if not found.has(item.id):
             hint_count += 1
             status_label.text = "تلميح: " + item.name + " — راقب الوميض داخل الغرفة."
-            if hint_flash_id != "" and object_buttons.has(hint_flash_id) and not found.has(hint_flash_id):
-                object_buttons[hint_flash_id].text = ""
-                object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
             hint_flash_id = item.id
             hint_flash_left = 1.8
             object_buttons[item.id].text = "◉"
@@ -292,6 +297,7 @@ func _refresh_ui():
         _save_progress()
         status_label.text = "أحسنت! أنهيت المرحلة — " + "★".repeat(stars) + "  الوقت " + _format_time(elapsed_time)
         hint_button.text = "المرحلة التالية"
+        hint_button.disabled = false
         hint_button.disconnect("pressed", self, "_on_hint")
         hint_button.connect("pressed", self, "_next_level")
 
