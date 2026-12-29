@@ -1,116 +1,208 @@
 extends Control
 
+# Mystery World - Godot 3.5
+# Progression update: home, 10 worlds, 200 level slots, save/load and hints.
+const WORLD_NAMES = [
+    "البيت القديم", "المتحف الغامض", "المدينة المهجورة", "السفينة",
+    "القلعة", "الغابة", "المعمل", "الفندق", "الجزيرة", "القصر الأخير"
+]
 const ITEMS = [
-    {"id":"clock", "name":"ساعة", "pos":Vector2(0.22, 0.34), "color":Color("#e8c46b")},
-    {"id":"book", "name":"كتاب أحمر", "pos":Vector2(0.72, 0.55), "color":Color("#bd4545")},
-    {"id":"vase", "name":"مزهرية", "pos":Vector2(0.48, 0.70), "color":Color("#4e9c9a")},
-    {"id":"ball", "name":"كرة", "pos":Vector2(0.82, 0.82), "color":Color("#e18b42")}
+    {"id":"clock", "name":"ساعة", "pos":Vector2(0.22, 0.34)},
+    {"id":"book", "name":"كتاب أحمر", "pos":Vector2(0.72, 0.55)},
+    {"id":"vase", "name":"مزهرية", "pos":Vector2(0.48, 0.70)},
+    {"id":"ball", "name":"كرة", "pos":Vector2(0.82, 0.82)}
 ]
 
+var screen = "home"
+var selected_world = 0
+var current_level = 1
+var unlocked_level = 1
+var completed_levels = {}
 var found = {}
 var object_buttons = {}
 var status_label
 var progress_label
 var hint_button
+var save_file = ConfigFile.new()
 
 func _ready():
-    _build_screen()
+    _load_progress()
+    _show_home()
 
-func _build_screen():
+func _load_progress():
+    var err = save_file.load("user://mystery_world_progress.cfg")
+    if err == OK:
+        unlocked_level = int(save_file.get_value("progress", "unlocked_level", 1))
+        completed_levels = save_file.get_value("progress", "completed_levels", {})
+    unlocked_level = clamp(unlocked_level, 1, 201)
+
+func _save_progress():
+    save_file.set_value("progress", "unlocked_level", unlocked_level)
+    save_file.set_value("progress", "completed_levels", completed_levels)
+    save_file.save("user://mystery_world_progress.cfg")
+
+func _clear_screen():
+    for child in get_children():
+        remove_child(child)
+        child.queue_free()
+    object_buttons.clear()
+
+func _background():
     var bg = ColorRect.new()
     bg.color = Color("#17232c")
     bg.anchor_right = 1
     bg.anchor_bottom = 1
     add_child(bg)
 
-    var title = Label.new()
-    title.text = "أسرار العالم الغامض"
-    title.align = Label.ALIGN_CENTER
-    title.rect_position = Vector2(12, 18)
-    title.rect_size = Vector2(516, 48)
-    title.add_color_override("font_color", Color("#f4e7c8"))
-    title.add_font_override("font", _make_font(27))
-    add_child(title)
+func _label(text_value, pos, size, font_size, color = "#f4e7c8", centered = false):
+    var label = Label.new()
+    label.text = str(text_value)
+    label.rect_position = pos
+    label.rect_size = size
+    label.add_color_override("font_color", Color(color))
+    label.add_font_override("font", _make_font(font_size))
+    if centered:
+        label.align = Label.ALIGN_CENTER
+    add_child(label)
+    return label
 
-    var subtitle = Label.new()
-    subtitle.text = "ابحث عن الأشياء المخفية"
-    subtitle.align = Label.ALIGN_CENTER
-    subtitle.rect_position = Vector2(12, 66)
-    subtitle.rect_size = Vector2(516, 32)
-    subtitle.add_color_override("font_color", Color("#b8c7c8"))
-    add_child(subtitle)
+func _button(text_value, pos, size, callback, args = [], font_size = 20):
+    var b = Button.new()
+    b.text = text_value
+    b.rect_position = pos
+    b.rect_size = size
+    b.add_font_override("font", _make_font(font_size))
+    b.connect("pressed", self, callback, args)
+    add_child(b)
+    return b
 
-    var room = ColorRect.new()
-    room.color = Color("#52645e")
-    room.rect_position = Vector2(18, 116)
-    room.rect_size = Vector2(504, 570)
-    add_child(room)
+func _make_font(size):
+    var font = DynamicFont.new()
+    font.size = size
+    return font
 
+func _show_home():
+    screen = "home"
+    _clear_screen()
+    _background()
+    _label("أسرار العالم الغامض", Vector2(20, 150), Vector2(500, 70), 32, "#f4e7c8", true)
+    _label("MYSTERY WORLD", Vector2(20, 220), Vector2(500, 35), 19, "#9fb7b7", true)
+    _label("اكتشف الأشياء المخفية وافتح عوالم جديدة", Vector2(25, 310), Vector2(490, 55), 19, "#ffffff", true)
+    var done = completed_levels.size()
+    _label("المراحل المكتملة: %d / 200" % done, Vector2(30, 390), Vector2(480, 40), 20, "#e8c46b", true)
+    _button("ابدأ اللعب", Vector2(90, 500), Vector2(360, 72), "_show_worlds", [], 25)
+    _button("متابعة اللعب", Vector2(90, 590), Vector2(360, 64), "_continue_game", [], 22)
+    _label("نسخة تطوير أولية - الرسومات ستتحسن في المراحل القادمة", Vector2(25, 820), Vector2(490, 60), 15, "#b8c7c8", true)
+
+func _continue_game():
+    var level_to_open = max(1, unlocked_level - 1)
+    if unlocked_level == 1:
+        level_to_open = 1
+    _open_level(level_to_open)
+
+func _show_worlds():
+    screen = "worlds"
+    _clear_screen()
+    _background()
+    _label("خريطة العوالم", Vector2(20, 28), Vector2(500, 55), 29, "#f4e7c8", true)
+    _button("رجوع", Vector2(20, 890), Vector2(130, 48), "_show_home", [], 18)
+    for i in range(10):
+        var col = i % 2
+        var row = int(i / 2)
+        var first_level = i * 20 + 1
+        var unlocked = unlocked_level >= first_level
+        var completed = 0
+        for n in range(first_level, first_level + 20):
+            if completed_levels.has(str(n)):
+                completed += 1
+        var title = ("🔒 " if not unlocked else "") + WORLD_NAMES[i]
+        var detail = "%d / 20 مرحلة" % completed
+        var b = Button.new()
+        b.text = title + "\n" + detail
+        b.rect_position = Vector2(18 + col * 252, 110 + row * 148)
+        b.rect_size = Vector2(240, 126)
+        b.add_font_override("font", _make_font(18))
+        b.disabled = not unlocked
+        b.connect("pressed", self, "_open_world", [i])
+        add_child(b)
+
+func _open_world(world_index):
+    selected_world = world_index
+    _show_levels()
+
+func _show_levels():
+    screen = "levels"
+    _clear_screen()
+    _background()
+    _label(WORLD_NAMES[selected_world], Vector2(20, 28), Vector2(500, 55), 27, "#f4e7c8", true)
+    _button("رجوع للعوالم", Vector2(20, 890), Vector2(180, 48), "_show_worlds", [], 17)
+    var first_level = selected_world * 20 + 1
+    for i in range(20):
+        var level_number = first_level + i
+        var col = i % 4
+        var row = int(i / 4)
+        var unlocked = level_number <= unlocked_level
+        var is_done = completed_levels.has(str(level_number))
+        var b = Button.new()
+        b.text = ("✓ " if is_done else "") + str(level_number) if unlocked else "🔒"
+        b.rect_position = Vector2(22 + col * 128, 145 + row * 135)
+        b.rect_size = Vector2(112, 112)
+        b.add_font_override("font", _make_font(22))
+        b.disabled = not unlocked
+        b.connect("pressed", self, "_open_level", [level_number])
+        add_child(b)
+
+func _open_level(level_number):
+    current_level = level_number
+    selected_world = int((current_level - 1) / 20)
+    found.clear()
+    screen = "game"
+    _build_game()
+
+func _build_game():
+    _clear_screen()
+    _background()
+    _label(WORLD_NAMES[selected_world] + " - المرحلة " + str(current_level), Vector2(10, 18), Vector2(520, 48), 22, "#f4e7c8", true)
+
+    var room_frame = ColorRect.new()
+    room_frame.color = Color("#52645e")
+    room_frame.rect_position = Vector2(18, 92)
+    room_frame.rect_size = Vector2(504, 570)
+    add_child(room_frame)
     var wall = ColorRect.new()
     wall.color = Color("#7c8270")
-    wall.rect_position = Vector2(34, 132)
+    wall.rect_position = Vector2(34, 108)
     wall.rect_size = Vector2(472, 430)
     add_child(wall)
-
     var floor = ColorRect.new()
     floor.color = Color("#55483d")
-    floor.rect_position = Vector2(34, 562)
+    floor.rect_position = Vector2(34, 538)
     floor.rect_size = Vector2(472, 108)
     add_child(floor)
-
-    _add_decoration(Vector2(70, 180), Vector2(120, 150), Color("#394e58"))
-    _add_decoration(Vector2(350, 170), Vector2(110, 175), Color("#594c3f"))
-    _add_decoration(Vector2(190, 470), Vector2(160, 65), Color("#806347"))
+    _add_decoration(Vector2(70, 156), Vector2(120, 150), Color("#394e58"))
+    _add_decoration(Vector2(350, 146), Vector2(110, 175), Color("#594c3f"))
+    _add_decoration(Vector2(190, 446), Vector2(160, 65), Color("#806347"))
 
     for item in ITEMS:
         var b = Button.new()
-        b.text = "?"
+        b.text = "؟"
         b.rect_size = Vector2(54, 54)
-        b.rect_position = Vector2(item.pos.x * 504 + 18 - 27, item.pos.y * 570 + 116 - 27)
-        b.add_color_override("font_color", Color("#ffffff"))
-        b.add_color_override("font_color_pressed", Color("#ffffff"))
-        b.add_color_override("font_color_hover", Color("#ffffff"))
-        b.add_color_override("font_color_focus", Color("#ffffff"))
-        b.add_color_override("font_color_disabled", Color("#ffffff"))
-        b.add_color_override("font_color", Color("#ffffff"))
+        b.rect_position = Vector2(item.pos.x * 504 + 18 - 27, item.pos.y * 570 + 92 - 27)
+        b.add_font_override("font", _make_font(24))
         b.connect("pressed", self, "_on_object_pressed", [item.id])
         add_child(b)
         object_buttons[item.id] = b
 
     var panel = ColorRect.new()
     panel.color = Color("#24343b")
-    panel.rect_position = Vector2(18, 704)
-    panel.rect_size = Vector2(504, 236)
+    panel.rect_position = Vector2(18, 680)
+    panel.rect_size = Vector2(504, 250)
     add_child(panel)
-
-    progress_label = Label.new()
-    progress_label.align = Label.ALIGN_CENTER
-    progress_label.rect_position = Vector2(28, 712)
-    progress_label.rect_size = Vector2(484, 34)
-    progress_label.add_color_override("font_color", Color("#f4e7c8"))
-    add_child(progress_label)
-
-    var list_label = Label.new()
-    list_label.text = "الأشياء المطلوبة:"
-    list_label.rect_position = Vector2(38, 752)
-    list_label.rect_size = Vector2(460, 30)
-    list_label.add_color_override("font_color", Color("#ffffff"))
-    add_child(list_label)
-
-    status_label = Label.new()
-    status_label.align = Label.ALIGN_CENTER
-    status_label.rect_position = Vector2(28, 824)
-    status_label.rect_size = Vector2(484, 38)
-    status_label.add_color_override("font_color", Color("#f4e7c8"))
-    add_child(status_label)
-
-    hint_button = Button.new()
-    hint_button.text = "تلميح"
-    hint_button.rect_position = Vector2(190, 872)
-    hint_button.rect_size = Vector2(160, 48)
-    hint_button.connect("pressed", self, "_on_hint")
-    add_child(hint_button)
-
+    progress_label = _label("", Vector2(28, 690), Vector2(484, 34), 19, "#f4e7c8", true)
+    _label("الأشياء المطلوبة: ساعة - كتاب أحمر - مزهرية - كرة", Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
+    status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
+    hint_button = _button("تلميح", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
+    _button("خريطة المراحل", Vector2(45, 860), Vector2(190, 52), "_show_levels", [], 17)
     _refresh_ui()
 
 func _add_decoration(pos, size, color):
@@ -132,16 +224,24 @@ func _on_object_pressed(item_id):
 func _on_hint():
     for item in ITEMS:
         if not found.has(item.id):
-            status_label.text = "ابحث قرب علامة الاستفهام التالية: " + item.name
+            status_label.text = "ابحث عن: " + item.name
             return
-    status_label.text = "رائع! أنهيت هذه الغرفة."
+    status_label.text = "رائع! أنهيت المرحلة."
 
 func _refresh_ui():
     progress_label.text = "تم العثور على %d من %d" % [found.size(), ITEMS.size()]
     if found.size() == ITEMS.size():
-        status_label.text = "ممتاز! أكملت المرحلة التجريبية."
+        completed_levels[str(current_level)] = true
+        if current_level < 200:
+            unlocked_level = max(unlocked_level, current_level + 1)
+        _save_progress()
+        status_label.text = "ممتاز! أكملت المرحلة وحُفظ تقدمك."
+        hint_button.text = "المرحلة التالية"
+        hint_button.disconnect("pressed", self, "_on_hint")
+        hint_button.connect("pressed", self, "_next_level")
 
-func _make_font(size):
-    var font = DynamicFont.new()
-    font.size = size
-    return font
+func _next_level():
+    if current_level < 200:
+        _open_level(current_level + 1)
+    else:
+        _show_home()
