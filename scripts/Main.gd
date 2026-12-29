@@ -39,7 +39,7 @@ func _ready():
     _show_home()
 
 func _process(delta):
-    if screen == "game" and found.size() < ITEMS.size():
+    if screen == "game" and not game_paused and found.size() < ITEMS.size():
         elapsed_time += delta
         if time_label != null and int(elapsed_time) != int(elapsed_time - delta):
             time_label.text = "الوقت: " + _format_time(elapsed_time)
