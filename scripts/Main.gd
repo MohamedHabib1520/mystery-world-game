@@ -188,8 +188,30 @@ func _process(delta):
                 object_buttons[hint_flash_id].modulate = Color(1, 1, 1, 0.01)
                 hint_flash_id = ""
 
+func _target_count():
+    var stage = _level_stage()
+    if stage <= 5:
+        return 2
+    elif stage <= 10:
+        return 3
+    return 4
+
 func _current_items():
-    return WORLD_ITEMS[selected_world]
+    # Each level selects a repeatable combination from the world's four
+    # illustrated objects. Early stages request fewer targets; later stages
+    # request all four. The same level always keeps the same target list.
+    var pool = WORLD_ITEMS[selected_world].duplicate()
+    var rng = RandomNumberGenerator.new()
+    rng.seed = int((selected_world + 1) * 100000 + current_level * 1777 + 31)
+    for i in range(pool.size() - 1, 0, -1):
+        var j = rng.randi_range(0, i)
+        var temp = pool[i]
+        pool[i] = pool[j]
+        pool[j] = temp
+    var targets = []
+    for i in range(_target_count()):
+        targets.append(pool[i])
+    return targets
 
 func _format_time(value):
     var total = int(value)
@@ -233,7 +255,7 @@ func _two_star_limit():
     return max(base_limit, _three_star_limit() + 10)
 
 func _difficulty_text():
-    return "الصعوبة: %s | 3 نجوم خلال %s" % [_difficulty_name(), _format_time(_three_star_limit())]
+    return "الصعوبة: %s | الأغراض المطلوبة: %d | 3 نجوم خلال %s" % [_difficulty_name(), _target_count(), _format_time(_three_star_limit())]
 
 func _load_progress():
     var err = save_file.load("user://mystery_world_progress.cfg")
@@ -477,33 +499,40 @@ func _build_game():
 
     var stage_positions = _stage_positions()
     var object_atlas = load("res://assets/objects/world_%02d.svg" % (selected_world + 1))
+    var targets = {}
+    for target in _current_items():
+        targets[target.id] = true
     var item_index = 0
-    for item in _current_items():
-        # Each target's own illustration is a cropped cell from this world's
-        # SVG atlas. The art and its transparent hit area share one position.
+    var art_size = 104 if _level_stage() <= 5 else (96 if _level_stage() <= 14 else 84)
+    for item in WORLD_ITEMS[selected_world]:
+        # Every world object is drawn. Only requested targets receive a hit
+        # area; the remaining visible objects act as harmless visual decoys.
         var item_texture = AtlasTexture.new()
         item_texture.atlas = object_atlas
         item_texture.region = Rect2(item_index * 120, 0, 120, 120)
         var item_art = TextureRect.new()
         item_art.texture = item_texture
-        item_art.rect_size = Vector2(96, 96)
-        item_art.rect_position = Vector2(stage_positions[item_index].x * 540 - 48, stage_positions[item_index].y * 960 - 48)
+        item_art.rect_size = Vector2(art_size, art_size)
+        item_art.rect_position = Vector2(stage_positions[item_index].x * 540 - art_size / 2, stage_positions[item_index].y * 960 - art_size / 2)
         item_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
         item_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        if not targets.has(item.id):
+            item_art.modulate = Color(0.72, 0.76, 0.78, 0.82)
         add_child(item_art)
 
-        var b = Button.new()
-        b.text = ""
-        b.flat = true
-        b.focus_mode = Control.FOCUS_NONE
-        b.modulate = Color(1, 1, 1, 0.01)
-        b.rect_size = Vector2(72, 72)
-        b.hint_tooltip = item.name
-        b.rect_position = Vector2(stage_positions[item_index].x * 540 - 36, stage_positions[item_index].y * 960 - 36)
-        b.add_font_override("font", _make_font(24))
-        b.connect("pressed", self, "_on_object_pressed", [item.id])
-        add_child(b)
-        object_buttons[item.id] = b
+        if targets.has(item.id):
+            var b = Button.new()
+            b.text = ""
+            b.flat = true
+            b.focus_mode = Control.FOCUS_NONE
+            b.modulate = Color(1, 1, 1, 0.01)
+            b.rect_size = Vector2(72, 72)
+            b.hint_tooltip = item.name
+            b.rect_position = Vector2(stage_positions[item_index].x * 540 - 36, stage_positions[item_index].y * 960 - 36)
+            b.add_font_override("font", _make_font(24))
+            b.connect("pressed", self, "_on_object_pressed", [item.id])
+            add_child(b)
+            object_buttons[item.id] = b
         item_index += 1
 
     var panel = ColorRect.new()
@@ -515,7 +544,7 @@ func _build_game():
     var task_label = _label(_task_text(), Vector2(30, 738), Vector2(480, 50), 16, "#ffffff", true)
     task_label.autowrap = true
     time_label = _label("الوقت: 00:00", Vector2(28, 772), Vector2(484, 30), 17, "#e8c46b", true)
-    status_label = _label("ابحث عن الأغراض الأربعة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
+    status_label = _label("ابحث عن الأغراض المطلوبة داخل الغرفة", Vector2(28, 800), Vector2(484, 38), 16, "#f4e7c8", true)
     hint_button = _button("تلميح (%d)" % hint_inventory if hint_inventory > 0 else "تلميح (5 عملات)", Vector2(350, 860), Vector2(145, 52), "_on_hint", [], 18)
     _button("خريطة المراحل", Vector2(45, 860), Vector2(190, 52), "_show_levels", [], 17)
     _refresh_ui()
